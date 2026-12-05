@@ -1,0 +1,1306 @@
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>DH's Royal</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  :root {
+    --bg: #0a0d12; --surface: #11151c; --card: #161b24; --card-hi: #1d2430;
+    --line: rgba(255,255,255,0.08); --line-hi: rgba(255,255,255,0.16);
+    --fg: #eef1f5; --dim: #8b94a3; --dim2: #5a6270;
+    --gold: #d4af37; --gold-hi: #f0c654; --gold-dim: rgba(212,175,55,0.14);
+    --felt: #145339; --felt-hi: #1b6b49;
+    --green: #2ba85c; --red: #d94141; --blue: #3b82f6;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans KR", sans-serif;
+  }
+  html, body { background: var(--bg); color: var(--fg); font-family: var(--sans); min-height: 100%; overflow-x: hidden; }
+  .app { display: flex; min-height: 100vh; }
+
+  .sidebar {
+    width: 224px; flex-shrink: 0; background: var(--surface); border-right: 1px solid var(--line);
+    display: flex; flex-direction: column; padding: 20px 12px; gap: 6px; position: sticky; top: 0; height: 100vh;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; padding: 8px 12px 20px; border-bottom: 1px solid var(--line); margin-bottom: 8px; }
+  .brand-mark {
+    width: 34px; height: 34px; border-radius: 10px;
+    background: linear-gradient(135deg, var(--gold-hi) 0%, #9c7a16 100%);
+    color: #0a0d12; font-weight: 900; font-size: 18px; display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 0 18px rgba(212,175,55,0.28);
+  }
+  .brand-name { font-size: 16px; font-weight: 800; letter-spacing: -0.01em; }
+  .side-nav { display: flex; flex-direction: column; gap: 4px; }
+  .side-nav button {
+    display: flex; align-items: center; gap: 12px; width: 100%; padding: 11px 14px; border-radius: 10px;
+    border: none; background: transparent; color: var(--dim); font-size: 14px; font-weight: 500;
+    cursor: pointer; transition: all 0.15s; text-align: left; font-family: inherit;
+  }
+  .side-nav button:hover { color: var(--fg); background: rgba(255,255,255,0.03); }
+  .side-nav button.on { color: var(--gold-hi); background: var(--gold-dim); font-weight: 600; }
+  .side-nav button .ico { width: 20px; text-align: center; font-size: 16px; }
+  .sidebar-footer { margin-top: auto; padding: 12px 14px 4px; font-size: 11px; color: var(--dim2); font-family: var(--mono); }
+
+  .main-area { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+  .topbar {
+    position: sticky; top: 0; z-index: 20; background: rgba(10,13,18,0.85); backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--line); padding: 14px 28px; display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  }
+  .brand-mobile { display: none; align-items: center; gap: 8px; font-weight: 800; font-size: 15px; }
+  .brand-mark-sm {
+    width: 26px; height: 26px; border-radius: 7px;
+    background: linear-gradient(135deg, var(--gold-hi), #9c7a16); color: #0a0d12;
+    font-weight: 900; font-size: 14px; display: flex; align-items: center; justify-content: center;
+  }
+  .user-info { display: flex; align-items: center; gap: 14px; margin-left: auto; }
+  .nick { font-size: 14px; color: var(--dim); font-weight: 500; }
+  .chips {
+    display: flex; align-items: center; gap: 6px; padding: 7px 14px; border-radius: 999px;
+    background: var(--gold-dim); border: 1px solid rgba(212,175,55,0.3);
+    font-family: var(--mono); font-size: 14px; font-weight: 700; color: var(--gold-hi);
+  }
+  .chips::before { content: '◈'; font-size: 13px; }
+
+  .content { flex: 1; max-width: 960px; width: 100%; margin: 0 auto; padding: 24px 28px 48px; }
+  .bet-bar {
+    display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+    background: var(--card); border: 1px solid var(--line); border-radius: 14px;
+    padding: 12px 16px; margin-bottom: 20px;
+  }
+  .bet-label { font-size: 13px; color: var(--dim); font-weight: 600; margin-right: 2px; }
+  .bet-input-wrap {
+    display: flex; align-items: center; background: #0d1014; border: 1px solid var(--line-hi);
+    border-radius: 10px; padding: 0 10px; height: 38px;
+  }
+  .bet-input-wrap input {
+    width: 96px; background: transparent; border: none; color: var(--fg);
+    font-family: var(--mono); font-size: 15px; font-weight: 700; outline: none; text-align: right;
+  }
+  .bet-input-wrap span { font-size: 12px; color: var(--dim2); margin-left: 6px; font-family: var(--mono); }
+  .quick-bets { display: flex; gap: 6px; flex-wrap: wrap; margin-left: auto; }
+  .quick-bets button {
+    height: 34px; padding: 0 12px; border-radius: 8px; background: var(--card-hi);
+    border: 1px solid var(--line); color: var(--dim); font-family: var(--mono); font-size: 12px;
+    font-weight: 600; cursor: pointer; transition: all 0.15s;
+  }
+  .quick-bets button:hover { color: var(--gold-hi); border-color: rgba(212,175,55,0.4); }
+
+  .tab { display: none; }
+  .tab.on { display: block; animation: fadeIn 0.2s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 20px; margin-bottom: 16px; }
+  .card-felt {
+    background: radial-gradient(ellipse at top, var(--felt-hi) 0%, var(--felt) 55%, #0e3a28 100%);
+    border-color: rgba(212,175,55,0.22); box-shadow: inset 0 1px 0 rgba(255,255,255,0.08), 0 12px 32px rgba(0,0,0,0.35);
+  }
+  .status-bar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; gap: 12px; }
+  .status-label { font-size: 13px; color: rgba(255,255,255,0.85); font-weight: 500; }
+  .status-label b { color: var(--gold-hi); font-weight: 700; }
+  .timer {
+    display: inline-flex; align-items: center; gap: 5px; font-family: var(--mono); font-size: 12px;
+    font-weight: 700; padding: 4px 10px; border-radius: 999px; background: rgba(0,0,0,0.35);
+    color: var(--gold-hi); border: 1px solid rgba(255,255,255,0.12);
+  }
+  .timer::before { content: '●'; font-size: 8px; color: #4cd98b; }
+
+  .bonus-box {
+    display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
+    padding: 16px; border-radius: 12px; background: rgba(0,0,0,0.28); border: 1px solid rgba(212,175,55,0.28);
+    margin-bottom: 16px;
+  }
+  .bonus-title { font-size: 15px; font-weight: 800; color: var(--gold-hi); margin-bottom: 4px; }
+  .bonus-desc { font-size: 12px; color: rgba(255,255,255,0.78); }
+  .bonus-status-row { display: flex; align-items: center; gap: 10px; }
+  .bonus-cd {
+    font-family: var(--mono); font-size: 14px; font-weight: 800; padding: 6px 12px;
+    border-radius: 8px; background: rgba(0,0,0,0.4); border: 1px solid rgba(255,255,255,0.14); color: var(--fg);
+  }
+  .guide-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  .guide-item {
+    background: rgba(0,0,0,0.24); border: 1px solid rgba(255,255,255,0.1); border-radius: 10px; padding: 12px;
+  }
+  .guide-item b { display: block; font-size: 13px; color: var(--gold-hi); margin-bottom: 4px; }
+  .guide-item span { font-size: 12px; color: rgba(255,255,255,0.78); line-height: 1.45; }
+
+  .rps-stage {
+    background: rgba(0,0,0,0.34); border: 1.5px solid rgba(212,175,55,0.28);
+    border-radius: 14px; padding: 20px 16px; text-align: center; margin-bottom: 12px;
+  }
+  .rps-dealer-hand {
+    font-size: 60px; line-height: 1.1; min-height: 70px;
+    display: flex; align-items: center; justify-content: center;
+    filter: drop-shadow(0 6px 14px rgba(0,0,0,0.45));
+  }
+  .rps-dealer-hand.shaking { animation: rpsShake 0.45s ease-in-out infinite; }
+  @keyframes rpsShake {
+    0%, 100% { transform: translateY(0) rotate(0deg); }
+    25% { transform: translateY(-6px) rotate(-10deg); }
+    75% { transform: translateY(-3px) rotate(10deg); }
+  }
+  .rps-sub { margin-top: 8px; font-size: 13px; color: var(--dim); font-family: var(--mono); }
+  .rps-choices { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 12px; }
+  .rps-choice-btn {
+    padding: 14px 10px; border-radius: 12px; background: rgba(0,0,0,0.26);
+    border: 1.5px solid rgba(255,255,255,0.14); color: var(--fg); cursor: pointer;
+    font-family: inherit; display: flex; flex-direction: column; align-items: center; gap: 4px;
+    transition: all 0.15s;
+  }
+  .rps-choice-btn:hover:not(:disabled) { border-color: var(--gold); background: rgba(212,175,55,0.14); transform: translateY(-2px); }
+  .rps-choice-btn.picked {
+    border-color: #4cd98b; background: rgba(76,217,139,0.2); box-shadow: 0 0 16px rgba(76,217,139,0.3);
+  }
+  .rps-choice-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .rps-emo { font-size: 32px; line-height: 1.1; }
+  .rps-name { font-size: 14px; font-weight: 800; color: var(--fg); }
+  .rps-odds { font-family: var(--mono); font-size: 11px; color: var(--gold-hi); }
+  .rps-history { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+  .rps-hist-pill {
+    padding: 4px 9px; border-radius: 999px; font-family: var(--mono); font-size: 11px; font-weight: 700;
+    background: rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.14); color: var(--fg);
+  }
+  .rps-box {
+    display: flex; flex-wrap: wrap; gap: 6px; align-items: center;
+    padding: 8px 12px; border-radius: 10px; margin-bottom: 8px;
+    background: rgba(0,0,0,0.24); border: 1px solid rgba(255,255,255,0.08);
+    font-size: 12px; color: var(--dim);
+  }
+  .rps-chip {
+    padding: 3px 9px; border-radius: 999px; font-family: var(--mono); font-size: 11px;
+    background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.15); color: var(--fg);
+  }
+  .rps-chip.win { background: rgba(43,168,92,0.22); border-color: rgba(76,217,139,0.55); color: #7ae5ad; }
+  .rps-chip.draw { background: rgba(212,175,55,0.18); border-color: rgba(240,198,84,0.5); color: var(--gold-hi); }
+  .rps-chip.lose { background: rgba(217,65,65,0.2); border-color: rgba(248,113,113,0.45); color: #fca5a5; }
+
+  /* 1:1 내기 오목 스타일 */
+  .gomoku-lobby-top { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 12px; }
+  .gomoku-room-list { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  .gomoku-room-card {
+    background: rgba(0, 0, 0, 0.28); border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 6px;
+  }
+  .gomoku-room-title { font-size: 14px; font-weight: 700; color: var(--fg); }
+  .gomoku-room-meta { font-family: var(--mono); font-size: 12px; color: var(--gold-hi); }
+  .gomoku-players-bar {
+    display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    background: rgba(0, 0, 0, 0.28); border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 10px; padding: 10px 12px; margin-bottom: 12px; font-size: 13px;
+  }
+  .gomoku-board-wrap { display: flex; justify-content: center; margin: 10px 0 14px; overflow-x: auto; }
+  .gomoku-board {
+    display: grid; grid-template-columns: repeat(15, 26px); grid-template-rows: repeat(15, 26px);
+    background: #d8a35d; border: 2px solid #7c5222; border-radius: 8px;
+    padding: 6px; box-shadow: 0 8px 24px rgba(0,0,0,0.45);
+  }
+  .gomoku-cell {
+    width: 26px; height: 26px; position: relative; background: transparent; border: none;
+    padding: 0; cursor: pointer; display: flex; align-items: center; justify-content: center;
+  }
+  .gomoku-cell::before {
+    content: ''; position: absolute; left: 0; right: 0; top: 50%; height: 1px; background: rgba(65, 38, 10, 0.55);
+  }
+  .gomoku-cell::after {
+    content: ''; position: absolute; top: 0; bottom: 0; left: 50%; width: 1px; background: rgba(65, 38, 10, 0.55);
+  }
+  .gomoku-stone {
+    width: 20px; height: 20px; border-radius: 50%; position: relative; z-index: 2;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.5);
+  }
+  .gomoku-stone.black { background: radial-gradient(circle at 32% 30%, #555, #0b0d10 75%); }
+  .gomoku-stone.white {
+    background: radial-gradient(circle at 32% 30%, #ffffff, #cfd6df 80%); border: 1px solid #9aa4b2;
+  }
+  .gomoku-cell.last-move .gomoku-stone::after {
+    content: ''; width: 6px; height: 6px; border-radius: 50%;
+    background: #ef4444; position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+  }
+  .gomoku-cell.win-stone .gomoku-stone {
+    box-shadow: 0 0 0 2.5px #22c55e, 0 0 12px rgba(34, 197, 94, 0.9);
+  }
+
+  .poker-center-pot { display: flex; justify-content: center; gap: 16px; flex-wrap: wrap; margin-bottom: 12px; font-family: var(--mono); font-size: 13px; }
+  .poker-pot-pill {
+    padding: 6px 14px; border-radius: 999px; background: rgba(0, 0, 0, 0.35);
+    border: 1px solid rgba(212, 175, 55, 0.35); color: var(--gold-hi); font-weight: 700;
+  }
+  .poker-winner-banner {
+    display: none; margin-bottom: 12px; padding: 12px 14px; border-radius: 12px;
+    background: linear-gradient(135deg, rgba(240, 198, 84, 0.24), rgba(43, 168, 92, 0.24));
+    border: 1.5px solid var(--gold-hi); box-shadow: 0 0 22px rgba(240, 198, 84, 0.28); text-align: center;
+  }
+  .poker-winner-banner.show { display: block; }
+  .poker-winner-title { font-size: 11px; font-weight: 800; letter-spacing: 0.08em; color: var(--gold-hi); text-transform: uppercase; margin-bottom: 6px; }
+  .poker-winner-list { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+  .poker-winner-item {
+    display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 999px;
+    background: rgba(10, 13, 18, 0.78); border: 1px solid rgba(240, 198, 84, 0.55); font-size: 13px; font-weight: 700; color: var(--fg);
+  }
+  .poker-winner-amt { font-family: var(--mono); font-size: 14px; font-weight: 900; color: #7ae5ad; }
+  .poker-winner-hand { font-size: 11px; color: #93c5fd; font-weight: 600; }
+  .poker-comm-wrap { background: rgba(0, 0, 0, 0.26); border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 12px; padding: 12px; margin-bottom: 12px; text-align: center; }
+  .poker-comm-label { font-size: 11px; color: var(--dim); margin-bottom: 8px; letter-spacing: 0.04em; }
+  .poker-comm-cards { display: flex; justify-content: center; gap: 8px; min-height: 64px; }
+  .poker-seats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 12px; }
+  .poker-seat {
+    background: rgba(0, 0, 0, 0.28); border: 1.5px solid rgba(255, 255, 255, 0.14);
+    border-radius: 12px; padding: 10px; min-height: 132px; display: flex; flex-direction: column; justify-content: space-between; gap: 6px;
+  }
+  .poker-seat.turn { border-color: var(--gold-hi); box-shadow: 0 0 16px rgba(240, 198, 84, 0.35); }
+  .poker-seat.winner { border-color: #7ae5ad; box-shadow: 0 0 18px rgba(122, 229, 173, 0.45); background: rgba(43, 168, 92, 0.16); }
+  .poker-seat.me { background: rgba(59, 130, 246, 0.12); }
+  .poker-seat.folded { opacity: 0.48; }
+  .poker-seat-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+  .poker-seat-name { font-size: 13px; font-weight: 700; color: var(--fg); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .poker-badge { font-family: var(--mono); font-size: 10px; font-weight: 800; padding: 2px 6px; border-radius: 999px; background: rgba(212, 175, 55, 0.2); color: var(--gold-hi); }
+  .poker-seat-chips { font-family: var(--mono); font-size: 12px; color: var(--gold-hi); }
+  .poker-seat-bet { font-family: var(--mono); font-size: 11px; color: #7ae5ad; }
+  .poker-seat-eval { font-size: 11px; color: #93c5fd; font-weight: 600; min-height: 15px; }
+  .poker-mini-cards { display: flex; gap: 4px; min-height: 44px; align-items: center; }
+  .poker-card-sm {
+    width: 32px; height: 46px; border-radius: 5px; background: linear-gradient(180deg, #f8f9fa 0%, #e4e7eb 100%);
+    color: #1a1f26; font-family: var(--mono); font-size: 12px; font-weight: 800;
+    display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 5px rgba(0,0,0,0.35);
+  }
+  .poker-card-sm.red { color: #c73e3e; }
+  .poker-card-sm.back {
+    background: repeating-linear-gradient(45deg, #243040, #243040 5px, #1b2430 5px, #1b2430 10px);
+    border: 1px solid rgba(212, 175, 55, 0.45); color: transparent;
+  }
+  .poker-actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 10px; }
+
+  .crash-stage { background: rgba(0, 0, 0, 0.34); border: 1.5px solid rgba(212, 175, 55, 0.28); border-radius: 14px; padding: 24px 16px; text-align: center; margin-bottom: 12px; }
+  .crash-mult { font-family: var(--mono); font-size: 62px; font-weight: 900; line-height: 1.05; color: var(--gold-hi); text-shadow: 0 0 26px rgba(240, 198, 84, 0.45); }
+  .crash-mult.crashed { color: #ff6b6b; text-shadow: 0 0 28px rgba(255, 107, 107, 0.65); }
+  .crash-sub { margin-top: 8px; font-size: 13px; color: var(--dim); font-family: var(--mono); }
+  .crash-history { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+  .crash-pill { padding: 4px 9px; border-radius: 999px; font-family: var(--mono); font-size: 11px; font-weight: 700; background: rgba(0, 0, 0, 0.3); border: 1px solid rgba(255, 255, 255, 0.14); color: var(--fg); }
+  .crash-pill.low { border-color: rgba(255, 107, 107, 0.5); color: #ff8c8c; }
+  .crash-pill.high { border-color: rgba(76, 217, 139, 0.55); color: #7ae5ad; }
+  .crash-actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-bottom: 12px; }
+  .btn-cashout { background: linear-gradient(135deg, #2ba85c 0%, #1b7840 100%); color: #fff; border-color: #4cd98b; font-weight: 800; }
+  .btn-cashout:hover:not(:disabled) { filter: brightness(1.1); color: #fff; }
+  .crash-players { display: flex; flex-wrap: wrap; gap: 6px; padding: 10px; border-radius: 10px; background: rgba(0, 0, 0, 0.24); border: 1px solid rgba(255, 255, 255, 0.08); font-size: 12px; color: var(--dim); }
+  .crash-player-chip { padding: 4px 9px; border-radius: 999px; font-family: var(--mono); font-size: 11px; background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.15); color: var(--fg); }
+  .crash-player-chip.out { background: rgba(43, 168, 92, 0.2); border-color: rgba(76, 217, 139, 0.5); color: #7ae5ad; }
+
+  .dealer-box { display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-radius: 10px; background: rgba(0, 0, 0, 0.28); border: 1px solid rgba(212, 175, 55, 0.22); margin-bottom: 12px; }
+  .dealer-avatar { width: 40px; height: 40px; border-radius: 50%; background: linear-gradient(135deg, #2a3340, #161c24); border: 1.5px solid var(--gold); display: flex; align-items: center; justify-content: center; font-size: 19px; flex-shrink: 0; }
+  .dealer-meta { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  .dealer-name { font-size: 11px; font-weight: 700; color: var(--gold-hi); letter-spacing: 0.04em; }
+  .dealer-speech { font-size: 13px; color: var(--fg); font-weight: 500; }
+
+  .roadmap-wrap { margin: 0 auto 12px; width: fit-content; max-width: 100%; background: rgba(255, 255, 255, 0.96); border-radius: 10px; padding: 8px 10px; border: 1px solid rgba(0, 0, 0, 0.2); overflow-x: auto; }
+  .roadmap-title { display: flex; justify-content: space-between; align-items: center; gap: 16px; font-size: 11px; font-weight: 700; color: #374151; margin-bottom: 6px; padding: 0 2px; }
+  .roadmap-legend { display: flex; gap: 10px; font-family: var(--mono); }
+  .roadmap-legend span { display: inline-flex; align-items: center; gap: 4px; }
+  .dot-p { width: 8px; height: 8px; border-radius: 50%; border: 2px solid #2563eb; display: inline-block; }
+  .dot-b { width: 8px; height: 8px; border-radius: 50%; border: 2px solid #dc2626; display: inline-block; }
+  .dot-t { width: 8px; height: 8px; border-radius: 50%; background: #16a34a; display: inline-block; }
+  .big-road { display: grid; grid-auto-flow: column; grid-template-rows: repeat(6, 20px); grid-template-columns: repeat(15, 20px); border-top: 1px solid #cbd5e1; border-left: 1px solid #cbd5e1; width: 300px; }
+  .road-cell { width: 20px; height: 20px; border-right: 1px solid #cbd5e1; border-bottom: 1px solid #cbd5e1; display: flex; align-items: center; justify-content: center; position: relative; }
+  .road-circle-player, .road-circle-banker { width: 12px; height: 12px; flex: 0 0 12px; aspect-ratio: 1 / 1; border-radius: 50%; box-sizing: border-box; display: block; }
+  .road-circle-player { border: 2px solid #2563eb; }
+  .road-circle-banker { border: 2px solid #dc2626; }
+  .road-tie-slash::after { content: ''; position: absolute; width: 2px; height: 15px; background: #16a34a; transform: rotate(38deg); border-radius: 2px; }
+
+  .result-display { display: flex; flex-direction: column; align-items: center; padding: 20px 12px; margin: 8px 0; }
+  .result-num { font-family: var(--mono); font-size: 64px; font-weight: 800; line-height: 1; letter-spacing: -0.03em; color: var(--gold-hi); text-shadow: 0 0 24px rgba(212,175,55,0.5); transition: all 0.4s; }
+  .result-label { color: var(--dim2); font-size: 12px; margin-top: 4px; text-transform: uppercase; letter-spacing: 0.1em; }
+  .bac-side-player { color: #5ea8ff; text-shadow: 0 0 20px rgba(76, 154, 255, 0.45); }
+  .bac-side-banker { color: #ff6b6b; text-shadow: 0 0 20px rgba(255, 107, 107, 0.45); }
+  .bac-side-tie    { color: #6bdca0; text-shadow: 0 0 20px rgba(107, 220, 160, 0.45); }
+  .bac-win-word    { color: var(--gold-hi); text-shadow: 0 0 24px rgba(212, 175, 55, 0.5); }
+
+  .race-track { background: linear-gradient(180deg, #124d36 0%, #0d3a28 100%); border: 1px solid rgba(212, 175, 55, 0.35); border-radius: 12px; padding: 10px 12px; margin-bottom: 12px; position: relative; overflow: hidden; }
+  .race-lane { display: flex; align-items: center; gap: 10px; height: 44px; border-bottom: 1px dashed rgba(255, 255, 255, 0.18); position: relative; }
+  .race-lane:last-child { border-bottom: none; }
+  .race-lane-no { width: 24px; height: 24px; border-radius: 50%; background: rgba(0, 0, 0, 0.35); border: 1px solid rgba(255, 255, 255, 0.25); display: flex; align-items: center; justify-content: center; font-family: var(--mono); font-size: 12px; font-weight: 800; color: var(--gold-hi); flex-shrink: 0; }
+  .race-road { flex: 1; height: 100%; position: relative; border-right: 3px solid rgba(240, 198, 84, 0.85); }
+  .horse-runner { position: absolute; left: 0; top: 50%; transform: translateY(-50%); font-size: 24px; line-height: 1; filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.5)); transition: left 0.95s linear; white-space: nowrap; }
+  .horse-runner.gallop { animation: horseGallop 0.22s ease-in-out infinite alternate; }
+  @keyframes horseGallop { from { transform: translateY(-54%) rotate(-4deg); } to { transform: translateY(-46%) rotate(4deg); } }
+  .horse-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+  .horse-card { padding: 10px 12px; border-radius: 10px; background: rgba(0, 0, 0, 0.25); border: 1.5px solid rgba(255, 255, 255, 0.14); color: var(--fg); cursor: pointer; font-family: inherit; text-align: left; display: flex; flex-direction: column; gap: 4px; transition: all 0.15s; }
+  .horse-card:hover:not(:disabled) { border-color: var(--gold); background: rgba(212, 175, 55, 0.12); }
+  .horse-card.has-bet { border-color: #4cd98b; background: rgba(76, 217, 139, 0.18); box-shadow: 0 0 14px rgba(76, 217, 139, 0.28); }
+  .horse-card:disabled:not(.has-bet) { opacity: 0.45; cursor: not-allowed; }
+  .horse-card:disabled.has-bet { opacity: 1; cursor: not-allowed; }
+  .horse-card-top { display: flex; justify-content: space-between; align-items: center; font-size: 13px; font-weight: 700; }
+  .horse-card-odds { font-family: var(--mono); font-size: 12px; color: var(--gold-hi); }
+  .horse-card-sub { font-size: 11px; color: var(--dim); }
+  .horse-bet-tag { display: inline-block; margin-top: 2px; font-family: var(--mono); font-size: 11px; font-weight: 800; color: #7ae5ad; }
+  .horse-live-bets { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 10px; border-radius: 8px; background: rgba(0, 0, 0, 0.24); border: 1px solid rgba(255, 255, 255, 0.08); font-size: 12px; color: var(--dim); }
+  .horse-live-pill { padding: 3px 8px; border-radius: 999px; background: rgba(212, 175, 55, 0.14); border: 1px solid rgba(212, 175, 55, 0.3); color: var(--gold-hi); font-family: var(--mono); font-size: 11px; }
+
+  .bac-zones { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 10px; }
+  .bac-zone { min-height: 158px; padding: 14px 10px 12px; border-radius: 12px; background: rgba(0,0,0,0.24); border: 1.5px solid rgba(255,255,255,0.14); color: var(--fg); cursor: pointer; font-family: inherit; display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 8px; transition: all 0.15s; position: relative; }
+  .bac-zone[data-bb="player"]:hover:not(:disabled) { border-color: #4c9aff; background: rgba(76,154,255,0.14); }
+  .bac-zone[data-bb="tie"]:hover:not(:disabled)    { border-color: #4cd98b; background: rgba(76,217,139,0.14); }
+  .bac-zone[data-bb="banker"]:hover:not(:disabled) { border-color: #f06b6b; background: rgba(240,107,107,0.14); }
+  .bac-zone.has-bet[data-bb="player"] { border-color: #4c9aff; background: rgba(76,154,255,0.18); box-shadow: 0 0 18px rgba(76,154,255,0.3); }
+  .bac-zone.has-bet[data-bb="tie"]    { border-color: #4cd98b; background: rgba(76,217,139,0.18); box-shadow: 0 0 18px rgba(76,217,139,0.3); }
+  .bac-zone.has-bet[data-bb="banker"] { border-color: #f06b6b; background: rgba(240,107,107,0.18); box-shadow: 0 0 18px rgba(240,107,107,0.3); }
+  .bac-zone:disabled:not(.has-bet) { opacity: 0.35; cursor: not-allowed; }
+  .bac-zone.has-bet:disabled { opacity: 1; cursor: not-allowed; }
+  .bac-zone-head { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+  .bac-zone-title { font-size: 15px; font-weight: 800; }
+  .bac-zone[data-bb="player"] .bac-zone-title { color: #7bb6ff; }
+  .bac-zone[data-bb="tie"] .bac-zone-title    { color: #7ae5ad; }
+  .bac-zone[data-bb="banker"] .bac-zone-title { color: #ff8787; }
+  .bac-zone-odds { font-size: 11px; color: var(--dim); font-family: var(--mono); }
+  .bac-friends-list { width: 100%; display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; min-height: 20px; margin-top: 2px; }
+  .bac-friend-chip { display: inline-flex; align-items: center; gap: 3px; padding: 2px 7px; border-radius: 999px; background: rgba(10, 13, 18, 0.72); border: 1px solid rgba(255, 255, 255, 0.16); font-size: 10px; font-weight: 700; color: var(--fg); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .bac-friend-chip b { font-family: var(--mono); color: var(--gold-hi); font-weight: 800; }
+  .bac-live-summary { margin-top: 8px; padding: 8px 12px; border-radius: 10px; background: rgba(0, 0, 0, 0.24); border: 1px solid rgba(255, 255, 255, 0.08); font-size: 12px; color: var(--dim); display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+  .bac-live-pill { padding: 3px 8px; border-radius: 999px; background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.14); font-family: var(--mono); font-size: 11px; color: var(--fg); }
+  .bac-live-pill.p { border-color: rgba(76, 154, 255, 0.45); color: #93c5fd; }
+  .bac-live-pill.t { border-color: rgba(76, 217, 139, 0.45); color: #7ae5ad; }
+  .bac-live-pill.b { border-color: rgba(240, 107, 107, 0.45); color: #fca5a5; }
+
+  .chip-slot { min-height: 62px; width: 100%; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 5px; }
+  .chip-stack-wrap { position: relative; width: 46px; height: 36px; display: flex; align-items: flex-end; justify-content: center; }
+  .chip-disc { position: absolute; left: 50%; transform: translateX(-50%); width: 44px; height: 18px; border-radius: 50%; border: 2.5px dashed rgba(255,255,255,0.92); box-shadow: 0 3px 0 rgba(0,0,0,0.65), 0 4px 8px rgba(0,0,0,0.45); animation: chipDrop 0.22s cubic-bezier(0.2, 0.9, 0.3, 1.2); }
+  .chip-disc.chip-10   { background: radial-gradient(circle at 35% 30%, #60a5fa, #1d4ed8); }
+  .chip-disc.chip-50   { background: radial-gradient(circle at 35% 30%, #4ade80, #15803d); }
+  .chip-disc.chip-100  { background: radial-gradient(circle at 35% 30%, #f87171, #b91c1c); }
+  .chip-disc.chip-500  { background: radial-gradient(circle at 35% 30%, #c084fc, #6d28d9); }
+  .chip-disc.chip-1000 { background: radial-gradient(circle at 35% 30%, #fde047, #b45309); }
+  .chip-total-badge { padding: 2px 9px; border-radius: 999px; background: rgba(10, 13, 18, 0.88); border: 1px solid rgba(240, 198, 84, 0.55); font-family: var(--mono); font-size: 12px; font-weight: 800; color: var(--gold-hi); white-space: nowrap; }
+  @keyframes chipDrop { from { transform: translate(-50%, -14px) scale(1.2); opacity: 0; } to { transform: translate(-50%, 0) scale(1); opacity: 1; } }
+
+  .hands { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .hand-title { display: flex; justify-content: space-between; align-items: baseline; font-size: 13px; color: var(--dim); margin-bottom: 8px; }
+  .hand-title b { font-family: var(--mono); font-size: 18px; color: var(--gold-hi); }
+  .cards { display: flex; gap: 6px; flex-wrap: wrap; min-height: 64px; }
+  .cardc { width: 44px; height: 64px; background: linear-gradient(180deg, #f8f9fa 0%, #e4e7eb 100%); color: #1a1f26; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 18px; font-family: var(--mono); box-shadow: 0 2px 6px rgba(0,0,0,0.3), inset 0 -1px 2px rgba(0,0,0,0.1); }
+  .cardc.hidden { background: repeating-linear-gradient(45deg, #243040, #243040 6px, #1b2430 6px, #1b2430 12px); border: 1.5px solid rgba(212,175,55,0.45); color: var(--gold-hi); }
+  .cardc.hidden::before { content: '♠'; font-size: 20px; color: rgba(212,175,55,0.75); }
+  .cardc.squeeze { animation: cardSqueeze 0.55s ease-in-out infinite alternate; border-color: var(--gold-hi); box-shadow: 0 0 18px rgba(212,175,55,0.65); }
+  @keyframes cardSqueeze { from { transform: translateY(0) rotate(-3deg) scale(1); } to { transform: translateY(-7px) rotate(3deg) scale(1.07); } }
+  .cardc.new { animation: cardDeal 0.35s cubic-bezier(0.2, 0.8, 0.4, 1); }
+  @keyframes cardDeal { from { transform: translateY(-30px) rotateX(45deg) scale(0.85); opacity: 0; } to { transform: none; opacity: 1; } }
+  .cardc.red-suit { color: #c73e3e; }
+  .reels { display: flex; gap: 12px; justify-content: center; padding: 20px 0; }
+  .reel { width: 88px; height: 110px; background: linear-gradient(180deg, #0d1014 0%, #1a212b 100%); border: 2px solid var(--line-hi); border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 48px; font-weight: 700; box-shadow: inset 0 4px 12px rgba(0,0,0,0.5); position: relative; overflow: hidden; }
+  .reel::before, .reel::after { content: ''; position: absolute; left: 0; right: 0; height: 20px; background: linear-gradient(180deg, rgba(0,0,0,0.6), transparent); pointer-events: none; }
+  .reel::before { top: 0; }
+  .reel::after { bottom: 0; background: linear-gradient(0deg, rgba(0,0,0,0.6), transparent); }
+  .reel.spinning { animation: reelSpin 0.08s linear infinite; }
+  @keyframes reelSpin { 50% { transform: translateY(-3px); filter: blur(1px); } }
+  .reel.hit { animation: reelHit 0.6s ease; }
+  @keyframes reelHit { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.12); box-shadow: 0 0 20px var(--gold); } }
+  .btn-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .btn { padding: 12px 18px; border-radius: 10px; background: linear-gradient(135deg, #2a3340, #1f2731); color: var(--fg); border: 1px solid var(--line-hi); font-size: 13px; font-weight: 600; cursor: pointer; transition: all 0.15s; font-family: inherit; }
+  .btn:hover:not(:disabled) { border-color: var(--gold); color: var(--gold-hi); }
+  .btn:active:not(:disabled) { transform: scale(0.97); }
+  .btn:disabled { opacity: 0.35; cursor: not-allowed; }
+  .btn-primary { background: linear-gradient(135deg, var(--gold) 0%, #a88720 100%); color: #0a0d12; border-color: transparent; font-weight: 700; }
+  .btn-primary:hover:not(:disabled) { color: #0a0d12; filter: brightness(1.1); }
+  .log-list { font-size: 12px; color: var(--dim); max-height: 160px; overflow-y: auto; }
+  .log-list div { padding: 6px 0; border-bottom: 1px solid rgba(255,255,255,0.04); font-family: var(--mono); }
+  .log-list div:last-child { border-bottom: none; }
+
+  .chat-messages { height: 360px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding: 10px; border-radius: 10px; background: #0d1014; border: 1px solid var(--line); margin-bottom: 12px; }
+  .chat-msg { font-size: 13px; line-height: 1.45; word-break: break-word; }
+  .chat-msg .chat-nick { font-weight: 700; color: var(--gold-hi); margin-right: 6px; }
+  .chat-msg .chat-time { font-size: 10px; color: var(--dim2); font-family: var(--mono); margin-left: 6px; }
+  .chat-form { display: flex; gap: 8px; }
+  .chat-input { flex: 1; padding: 11px 14px; border-radius: 10px; background: #0d1014; border: 1px solid var(--line); color: var(--fg); font-size: 14px; font-family: inherit; outline: none; }
+  .chat-input:focus { border-color: var(--gold); }
+
+  .toast-container { position: fixed; top: 80px; right: 20px; display: flex; flex-direction: column; gap: 8px; z-index: 100; pointer-events: none; }
+  .toast { padding: 12px 18px; border-radius: 10px; background: var(--card-hi); color: var(--fg); border: 1px solid var(--line-hi); box-shadow: 0 8px 24px rgba(0,0,0,0.5); font-size: 13px; font-weight: 600; transform: translateX(120%); opacity: 0; transition: all 0.3s cubic-bezier(0.2, 0.8, 0.4, 1); max-width: 300px; }
+  .toast.show { transform: translateX(0); opacity: 1; }
+  .toast.win { background: linear-gradient(135deg, #2ba85c, #1e7a42); border-color: #3bc873; color: #fff; }
+  .toast.lose { background: linear-gradient(135deg, #a52e2e, #7a1e1e); border-color: #d94141; color: #fff; }
+  .toast.info { background: var(--card-hi); }
+  .rank-row { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 10px; margin-bottom: 6px; background: rgba(255,255,255,0.03); border: 1px solid transparent; transition: all 0.15s; }
+  .rank-row.me { background: rgba(212,175,55,0.12); border-color: rgba(212,175,55,0.4); }
+  .rank-pos { width: 30px; height: 30px; border-radius: 8px; background: var(--card-hi); color: var(--dim); display: flex; align-items: center; justify-content: center; font-weight: 800; font-family: var(--mono); font-size: 13px; flex-shrink: 0; }
+  .rank-row:nth-child(1) .rank-pos { background: linear-gradient(135deg, #f0c654, #a88720); color: #0a0d12; box-shadow: 0 0 12px rgba(212,175,55,0.5); }
+  .rank-row:nth-child(2) .rank-pos { background: linear-gradient(135deg, #d4dbe4, #8a929c); color: #0a0d12; }
+  .rank-row:nth-child(3) .rank-pos { background: linear-gradient(135deg, #b07646, #7c4f2c); color: #fff; }
+  .rank-name { flex: 1; font-weight: 600; font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .rank-chips { font-family: var(--mono); font-weight: 700; color: var(--gold-hi); font-size: 14px; }
+  .mobile-nav { display: none; }
+  @media (max-width: 899px) {
+    .sidebar { display: none; }
+    .brand-mobile { display: flex; }
+    .content { padding: 16px 16px 90px; }
+    .topbar { padding: 12px 16px; }
+    .mobile-nav { display: flex; position: fixed; bottom: 0; left: 0; right: 0; background: rgba(10,13,18,0.95); backdrop-filter: blur(16px); border-top: 1px solid var(--line); padding: 8px 4px calc(8px + env(safe-area-inset-bottom)); z-index: 50; }
+    .mobile-nav button { flex: 1; padding: 10px 2px; border: none; background: transparent; color: var(--dim); font-size: 10px; font-weight: 600; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 4px; border-radius: 10px; transition: all 0.15s; font-family: inherit; }
+    .mobile-nav button .ico { font-size: 18px; }
+    .mobile-nav button.on { color: var(--gold-hi); background: rgba(212,175,55,0.08); }
+    .guide-grid { grid-template-columns: 1fr; }
+    .rps-choices { grid-template-columns: repeat(3, 1fr); }
+    .gomoku-room-list { grid-template-columns: 1fr; }
+    .gomoku-board { grid-template-columns: repeat(15, 20px); grid-template-rows: repeat(15, 20px); padding: 4px; }
+    .gomoku-cell { width: 20px; height: 20px; }
+    .gomoku-stone { width: 16px; height: 16px; }
+    .poker-seats-grid { grid-template-columns: repeat(2, 1fr); }
+    .horse-grid { grid-template-columns: repeat(2, 1fr); }
+    .hands { grid-template-columns: 1fr; gap: 12px; }
+    .reel { width: 72px; height: 92px; font-size: 40px; }
+    .bet-bar { padding: 10px 12px; }
+    .quick-bets { width: 100%; margin-left: 0; }
+    .quick-bets button { flex: 1; }
+    .cardc { width: 40px; height: 58px; font-size: 16px; }
+    .toast-container { top: 70px; right: 12px; left: 12px; align-items: flex-end; }
+    .toast { max-width: 100%; }
+  }
+  @media (max-width: 400px) {
+    .reel { width: 64px; height: 84px; font-size: 36px; }
+    .content { padding: 12px 12px 90px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-mark">♠</div>
+      <div class="brand-name">DH's Royal</div>
+    </div>
+    <nav class="side-nav">
+      <button data-tab="basic" class="on"><span class="ico">🏠</span>기본</button>
+      <button data-tab="poker"><span class="ico">🃏</span>포커</button>
+      <button data-tab="horse"><span class="ico">🐎</span>경마</button>
+      <button data-tab="baccarat"><span class="ico">♦</span>바카라</button>
+      <button data-tab="rps"><span class="ico">✌</span>가위바위보</button>
+      <button data-tab="gomoku"><span class="ico">⚫</span>오목</button>
+      <button data-tab="crash"><span class="ico">📈</span>크래시</button>
+      <button data-tab="slots"><span class="ico">★</span>슬롯</button>
+      <button data-tab="rank"><span class="ico">🏆</span>순위</button>
+      <button data-tab="chat"><span class="ico">💬</span>채팅</button>
+    </nav>
+    <div class="sidebar-footer">v2.6 · LIVE SYNC</div>
+  </aside>
+
+  <div class="main-area">
+    <header class="topbar">
+      <div class="brand-mobile"><div class="brand-mark-sm">♠</div><span>DH's Royal</span></div>
+      <div class="user-info">
+        <span class="nick" id="nick">-</span>
+        <div class="chips"><span id="chips">1,000</span></div>
+      </div>
+    </header>
+
+    <main class="content">
+      <div class="bet-bar">
+        <span class="bet-label">베팅액</span>
+        <div class="bet-input-wrap">
+          <input id="bet" type="number" value="50" min="1">
+          <span>칩</span>
+        </div>
+        <div class="quick-bets">
+          <button data-qb="50">50</button>
+          <button data-qb="100">100</button>
+          <button data-qb="500">500</button>
+          <button data-qb="max">MAX</button>
+        </div>
+      </div>
+
+      <section class="tab on" id="basic">
+        <div class="card card-felt">
+          <div class="status-bar">
+            <div class="status-label"><b>DH's Royal</b> · 라운지 기본 메뉴</div>
+            <div class="timer">3분 주기</div>
+          </div>
+          <div class="bonus-box">
+            <div class="bonus-info">
+              <div class="bonus-title">정기 보너스 칩 (+500 칩)</div>
+              <div class="bonus-desc">3분마다 한 번씩 500칩을 무료로 받을 수 있습니다.</div>
+            </div>
+            <div class="bonus-status-row">
+              <div class="bonus-cd" id="bonuscd">00:00</div>
+              <button class="btn btn-primary" id="claimbonus">500칩 받기</button>
+            </div>
+          </div>
+          <div class="guide-grid">
+            <div class="guide-item"><b>오리지날 포커 (착석형 홀덤)</b><span>1~6번 좌석에 착석한 인원끼리만 진행됩니다.</span></div>
+            <div class="guide-item"><b>1:1 내기 오목 & 딜러 가위바위보</b><span>친구와 판돈을 걸고 오목 대결하거나 딜러 가위바위보에 참여하세요.</span></div>
+            <div class="guide-item"><b>바카라 & 크래시</b><span>바카라(P/T/B)와 0.8x~10.0x 크래시를 실시간으로 함께 즐길 수 있습니다.</span></div>
+            <div class="guide-item"><b>3분 정기 보너스</b><span>3분마다 지급되는 보너스 칩을 활용하세요.</span></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="tab" id="poker">
+        <div class="card card-felt">
+          <div class="status-bar">
+            <div class="status-label">핸드 #<b id="phand">0</b> · <b id="pphase">대기 중</b></div>
+            <div class="timer"><span id="ptimer">-</span></div>
+          </div>
+          <div class="dealer-box">
+            <div class="dealer-avatar">🃏</div>
+            <div class="dealer-meta">
+              <span class="dealer-name">TEXAS HOLD'EM · 착석 테이블</span>
+              <span class="dealer-speech" id="pannounce">빈 자리에 착석하세요! 2명 이상 앉으면 핸드가 시작됩니다.</span>
+            </div>
+          </div>
+          <div class="poker-winner-banner" id="pwinnerbanner">
+            <div class="poker-winner-title">🏆 이번 핸드 승자</div>
+            <div class="poker-winner-list" id="pwinnerlist"></div>
+          </div>
+          <div class="poker-center-pot">
+            <div class="poker-pot-pill">POT: <span id="ppot">0</span> 칩</div>
+            <div class="poker-pot-pill">현재 콜 기준: <span id="pcurbet">0</span> 칩</div>
+          </div>
+          <div class="poker-comm-wrap">
+            <div class="poker-comm-label">COMMUNITY CARDS</div>
+            <div class="poker-comm-cards" id="pcomm"></div>
+          </div>
+          <div class="poker-seats-grid" id="pseats"></div>
+          <div class="poker-actions">
+            <button class="btn" id="pstand" disabled>자리 일어나기</button>
+            <button class="btn" id="pfold" disabled>폴드</button>
+            <button class="btn btn-primary" id="pcall" disabled>체크 / 콜</button>
+            <button class="btn" id="praiseset" disabled>레이즈 (설정액)</button>
+            <button class="btn" id="praise50" disabled>레이즈 +50</button>
+            <button class="btn" id="praise100" disabled>레이즈 +100</button>
+            <button class="btn btn-cashout" id="pallin" disabled>올인</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="tab" id="horse">
+        <div class="card card-felt">
+          <div class="status-bar">
+            <div class="status-label">제 <b id="hround">1</b>경주 · <b id="hphase">베팅 중</b></div>
+            <div class="timer"><span id="htimer">15</span>초</div>
+          </div>
+          <div class="dealer-box">
+            <div class="dealer-avatar">🏁</div>
+            <div class="dealer-meta">
+              <span class="dealer-name">LIVE RACE · DH's ROYAL TRACK</span>
+              <span class="dealer-speech" id="hannounce">베팅 시간입니다! 1~6번 말 중 우승할 말을 선택하세요.</span>
+            </div>
+          </div>
+          <div class="race-track" id="racetrack"></div>
+          <div class="horse-grid" id="horsegrid"></div>
+          <div class="horse-live-bets" id="hlivebets">현재 경주 베팅 인원: 없음</div>
+        </div>
+        <div class="card"><div class="log-list" id="hlog"></div></div>
+      </section>
+
+      <section class="tab" id="baccarat">
+        <div class="card card-felt">
+          <div class="status-bar">
+            <div class="status-label">상태 · <b id="bphase">베팅 중</b></div>
+            <div class="timer"><span id="btimer">15</span>초</div>
+          </div>
+          <div class="roadmap-wrap">
+            <div class="roadmap-title">
+              <span>BIG ROAD (15판 리셋)</span>
+              <div class="roadmap-legend">
+                <span><i class="dot-p"></i>P</span>
+                <span><i class="dot-t"></i>T</span>
+                <span><i class="dot-b"></i>B</span>
+              </div>
+            </div>
+            <div class="big-road" id="bigroad"></div>
+          </div>
+          <div class="dealer-box">
+            <div class="dealer-avatar">🤵</div>
+            <div class="dealer-meta">
+              <span class="dealer-name">DEALER · DH's ROYAL TABLE</span>
+              <span class="dealer-speech" id="bdealer">베팅해 주세요. 플레이어와 뱅커 중 한 곳을 선택하세요.</span>
+            </div>
+          </div>
+          <div class="bac-zones" id="bbetbtns">
+            <button class="bac-zone" data-bb="player">
+              <div class="bac-zone-head"><span class="bac-zone-title">플레이어</span><span class="bac-zone-odds">2x</span></div>
+              <div class="chip-slot" id="bchip-player"></div>
+              <div class="bac-friends-list" id="bfriends-player"></div>
+            </button>
+            <button class="bac-zone" data-bb="tie">
+              <div class="bac-zone-head"><span class="bac-zone-title">타이</span><span class="bac-zone-odds">9x</span></div>
+              <div class="chip-slot" id="bchip-tie"></div>
+              <div class="bac-friends-list" id="bfriends-tie"></div>
+            </button>
+            <button class="bac-zone" data-bb="banker">
+              <div class="bac-zone-head"><span class="bac-zone-title">뱅커</span><span class="bac-zone-odds">1.95x</span></div>
+              <div class="chip-slot" id="bchip-banker"></div>
+              <div class="bac-friends-list" id="bfriends-banker"></div>
+            </button>
+          </div>
+          <div class="bac-live-summary" id="blivesummary">이번 판 테이블 베팅: 없음</div>
+          <div class="btn-row" style="margin-top:10px;justify-content:flex-end">
+            <button class="btn" id="bcancel" disabled>내 베팅 취소</button>
+          </div>
+          <div class="hands" style="margin-top:16px">
+            <div class="hand"><div class="hand-title"><span>플레이어</span><b id="bpv">-</b></div><div class="cards" id="bpcards"></div></div>
+            <div class="hand"><div class="hand-title"><span>뱅커</span><b id="bbv">-</b></div><div class="cards" id="bbcards"></div></div>
+          </div>
+          <div class="result-display" style="padding:14px 0 4px">
+            <div class="result-num" id="bresult" style="font-size:36px">-</div>
+            <div class="result-label">바카라 결과</div>
+          </div>
+        </div>
+        <div class="card"><div class="log-list" id="blog"></div></div>
+      </section>
+
+      <section class="tab" id="rps">
+        <div class="card card-felt">
+          <div class="status-bar">
+            <div class="status-label">제 <b id="rpsround">1</b>판 · <b id="rpsphase">선택 중</b></div>
+            <div class="timer"><span id="rpstimer">12</span>초</div>
+          </div>
+          <div class="rps-history" id="rpshistory"></div>
+          <div class="rps-stage">
+            <div class="rps-dealer-hand" id="rpsdealerhand">❓</div>
+            <div class="rps-sub" id="rpssub">딜러와 각자 대결! 승리 2x · 무승부 원금 반환(1x)</div>
+          </div>
+          <div class="rps-choices">
+            <button class="rps-choice-btn" data-rps="scissors"><span class="rps-emo">✌</span><span class="rps-name">가위</span><span class="rps-odds">승 2x · 무 1x</span></button>
+            <button class="rps-choice-btn" data-rps="rock"><span class="rps-emo">✊</span><span class="rps-name">바위</span><span class="rps-odds">승 2x · 무 1x</span></button>
+            <button class="rps-choice-btn" data-rps="paper"><span class="rps-emo">✋</span><span class="rps-name">보</span><span class="rps-odds">승 2x · 무 1x</span></button>
+          </div>
+          <div class="btn-row" style="justify-content:flex-end;margin-bottom:8px">
+            <button class="btn" id="rpscancle" disabled>내 참여 취소</button>
+          </div>
+          <div class="rps-box" id="rpsmy">내 선택: 없음</div>
+          <div class="rps-box" id="rpsparty">함께 참여 중인 친구들: 없음</div>
+        </div>
+        <div class="card"><div class="log-list" id="rpslog"></div></div>
+      </section>
+
+      <section class="tab" id="gomoku">
+        <div class="card card-felt">
+          <div class="status-bar">
+            <div class="status-label"><b>1:1 내기 오목</b> · 상단 베팅액이 판돈이 됩니다</div>
+            <div class="timer"><span id="gtimer">-</span></div>
+          </div>
+
+          <div id="globby">
+            <div class="gomoku-lobby-top">
+              <input class="chat-input" id="gtitle" type="text" maxlength="24" placeholder="방 제목 (비우면 기본 이름)">
+              <button class="btn btn-primary" id="gcreate">내기 방 만들기</button>
+              <button class="btn" id="grefresh">방 새로고침</button>
+            </div>
+            <div class="gomoku-room-list" id="groomlist"></div>
+          </div>
+
+          <div id="groom" style="display:none">
+            <div class="gomoku-players-bar">
+              <div>⚫ 흑: <b id="gblack">대기 중</b></div>
+              <div>⚪ 백: <b id="gwhite">대기 중</b></div>
+              <div>판돈: <b id="gwager" style="color:var(--gold-hi)">0</b> 칩 (총 팟 <b id="gpot">0</b>)</div>
+            </div>
+
+            <div class="dealer-box">
+              <div class="dealer-avatar">⚫</div>
+              <div class="dealer-meta">
+                <span class="dealer-name" id="gmyrole">관전 / 대기</span>
+                <span class="dealer-speech" id="gstatus">상대방이 들어오면 대국이 시작됩니다.</span>
+              </div>
+            </div>
+
+            <div class="gomoku-board-wrap">
+              <div class="gomoku-board" id="gboard"></div>
+            </div>
+
+            <div class="btn-row" style="justify-content:center">
+              <button class="btn" id="gsurrender" disabled>기권하기</button>
+              <button class="btn btn-primary" id="grematch" style="display:none">재대결 신청</button>
+              <button class="btn" id="gleave">방 나가기</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="tab" id="crash">
+        <div class="card card-felt">
+          <div class="status-bar">
+            <div class="status-label">제 <b id="cround">1</b>라운드 · <b id="cphase">베팅 대기</b></div>
+            <div class="timer" id="ctimerwrap"><span id="ctimer">8초</span></div>
+          </div>
+          <div class="crash-history" id="chistory"></div>
+          <div class="crash-stage">
+            <div class="crash-mult" id="cmult">0.8x</div>
+            <div class="crash-sub" id="csub">0.8x 시작 · 최대 10.0x · +0.1x 상승</div>
+          </div>
+          <div class="crash-actions">
+            <button class="btn btn-primary" id="cbet">베팅 걸기</button>
+            <button class="btn btn-cashout" id="ccashout" disabled>지금 빼기</button>
+          </div>
+          <div class="crash-players" id="cplayers">이번 라운드 참여자 없음</div>
+        </div>
+        <div class="card"><div class="log-list" id="clog"></div></div>
+      </section>
+
+      <section class="tab" id="slots">
+        <div class="card card-felt">
+          <div class="reels">
+            <div class="reel" id="s0">♥</div>
+            <div class="reel" id="s1">♥</div>
+            <div class="reel" id="s2">♥</div>
+          </div>
+          <div style="text-align:center"><button class="btn btn-primary" id="sspin">스핀</button></div>
+        </div>
+        <div class="card"><div class="log-list" id="slog"></div></div>
+      </section>
+
+      <section class="tab" id="rank"><div class="card"><div id="ranklist"></div></div></section>
+
+      <section class="tab" id="chat">
+        <div class="card">
+          <div class="chat-messages" id="chatmsgs"></div>
+          <form class="chat-form" id="chatform">
+            <input class="chat-input" id="chatinput" type="text" maxlength="140" placeholder="메시지 입력...">
+            <button class="btn btn-primary" type="submit">전송</button>
+          </form>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<nav class="mobile-nav">
+  <button data-tab="basic" class="on"><span class="ico">🏠</span>기본</button>
+  <button data-tab="poker"><span class="ico">🃏</span>포커</button>
+  <button data-tab="horse"><span class="ico">🐎</span>경마</button>
+  <button data-tab="baccarat"><span class="ico">♦</span>바카라</button>
+  <button data-tab="rps"><span class="ico">✌</span>가위바위보</button>
+  <button data-tab="gomoku"><span class="ico">⚫</span>오목</button>
+  <button data-tab="crash"><span class="ico">📈</span>크래시</button>
+  <button data-tab="slots"><span class="ico">★</span>슬롯</button>
+  <button data-tab="rank"><span class="ico">🏆</span>순위</button>
+  <button data-tab="chat"><span class="ico">💬</span>채팅</button>
+</nav>
+
+<div class="toast-container" id="toasts"></div>
+
+<script>
+const BACCARAT_BIG_ROAD_LIMIT = 15;
+const HORSES = [
+  { no: 1, name: '번개', odds: 2.2, style: '초반 스피드형' },
+  { no: 2, name: '황금발', odds: 2.8, style: '균형 잡힌 주력' },
+  { no: 3, name: '흑풍', odds: 3.5, style: '후반 스퍼트형' },
+  { no: 4, name: '은하수', odds: 4.5, style: '중반 추월형' },
+  { no: 5, name: '태풍', odds: 6.0, style: '기복 큰 한방형' },
+  { no: 6, name: '다크호스', odds: 8.5, style: '대박 복병마' }
+];
+const RPS_META = {
+  scissors: { emo: '✌', name: '가위' },
+  rock:     { emo: '✊', name: '바위' },
+  paper:    { emo: '✋', name: '보' }
+};
+const $ = id => document.getElementById(id);
+
+let myNick = '', myChips = 1000, bonusRemainSec = 0;
+let baccaratBets = { player: 0, tie: 0, banker: 0 }, baccaratTableBets = [], latestBaccaratHistory = [], baccaratRevealTimers = [], isBaccaratBetPhase = true;
+let rpsPhase = 'bet', myRpsChoice = null, myRpsAmount = 0, rpsShuffleTimer = null, lastLoggedRpsRound = 0;
+let latestGomokuState = null;
+let myHorseBet = null, currentHorsePhase = 'bet', lastAnnouncedRound = 0;
+let crashPhase = 'bet', crashMult = 0.8, myCrashBetAmt = 0, myCrashCashedOut = false, lastLoggedCrashRound = 0, latestPokerState = null;
+
+function clearBaccaratRevealTimers() { baccaratRevealTimers.forEach(t => clearTimeout(t)); baccaratRevealTimers = []; }
+function toast(msg, kind = 'info') {
+  const el = document.createElement('div');
+  el.className = `toast ${kind}`; el.textContent = msg;
+  $('toasts').appendChild(el);
+  requestAnimationFrame(() => el.classList.add('show'));
+  setTimeout(() => { el.classList.remove('show'); setTimeout(() => el.remove(), 320); }, 2400);
+}
+function logLine(id, text) {
+  const el = $(id); if (!el) return;
+  const row = document.createElement('div');
+  row.textContent = `[${new Date().toTimeString().slice(0, 8)}] ${text}`;
+  el.prepend(row);
+}
+function setChips(v) { myChips = Number(v) || 0; $('chips').textContent = myChips.toLocaleString(); syncPokerCustomRaiseBtn(); }
+function getBet() { return Math.max(1, Math.floor(Number($('bet').value) || 0)); }
+
+/* 1:1 내기 오목 UI */
+function renderGomokuBoard(room) {
+  const boardEl = $('gboard'); boardEl.innerHTML = '';
+  const winSet = new Set((room.winLine || []).map(([r, c]) => `${r},${c}`));
+  const canPlace = room.status === 'playing' && room.myColor > 0 && room.myColor === room.turnColor;
+  for (let r = 0; r < 15; r++) {
+    for (let c = 0; c < 15; c++) {
+      const cell = document.createElement('button');
+      cell.type = 'button'; cell.className = 'gomoku-cell';
+      const val = room.board?.[r]?.[c] || 0;
+      if (room.lastMove && room.lastMove.r === r && room.lastMove.c === c) cell.classList.add('last-move');
+      if (winSet.has(`${r},${c}`)) cell.classList.add('win-stone');
+      if (val === 1 || val === 2) {
+        const stone = document.createElement('span');
+        stone.className = `gomoku-stone ${val === 1 ? 'black' : 'white'}`;
+        cell.appendChild(stone);
+      }
+      cell.disabled = !canPlace || val !== 0;
+      cell.addEventListener('click', () => sendWs({ t: 'gomoku_move', r, c }));
+      boardEl.appendChild(cell);
+    }
+  }
+}
+
+function applyGomokuState(m) {
+  if (!m) return;
+  latestGomokuState = m;
+  const room = m.room, rooms = Array.isArray(m.rooms) ? m.rooms : [];
+  if (!room) {
+    $('globby').style.display = 'block'; $('groom').style.display = 'none'; $('gtimer').textContent = '-';
+    const listEl = $('groomlist');
+    if (!rooms.length) {
+      listEl.innerHTML = '<div style="color:var(--dim);font-size:13px">열린 내기 오목 방이 없습니다. 방을 만들어 친구를 부르세요!</div>';
+      return;
+    }
+    listEl.innerHTML = rooms.map(r => `
+      <div class="gomoku-room-card">
+        <div class="gomoku-room-title">${r.title}</div>
+        <div class="gomoku-room-meta">판돈 ${Number(r.wager).toLocaleString()}칩 · ${r.status === 'waiting' ? '상대 대기중' : r.status === 'playing' ? '대국 중' : '종료'}</div>
+        <div style="font-size:12px;color:var(--dim)">방장: ${r.hostName}${r.guestName ? ` vs ${r.guestName}` : ''}</div>
+        <button class="btn btn-primary" style="padding:8px 10px;font-size:12px" data-gjoin="${r.roomId}" ${r.status !== 'waiting' ? 'disabled' : ''}>참가하기</button>
+      </div>
+    `).join('');
+    listEl.querySelectorAll('[data-gjoin]').forEach(btn => btn.addEventListener('click', () => sendWs({ t: 'gomoku_join', roomId: btn.dataset.gjoin })));
+    return;
+  }
+  $('globby').style.display = 'none'; $('groom').style.display = 'block';
+  $('gtimer').textContent = room.status === 'playing' ? `${room.turnTimer}초` : '-';
+  $('gblack').textContent = room.black ? room.black.name : '대기 중';
+  $('gwhite').textContent = room.white ? room.white.name : '대기 중';
+  $('gwager').textContent = Number(room.wager || 0).toLocaleString();
+  $('gpot').textContent = Number((room.wager || 0) * 2).toLocaleString();
+  $('gmyrole').textContent = room.myColor === 1 ? '내 돌: ⚫ 흑 (선공)' : room.myColor === 2 ? '내 돌: ⚪ 백 (후공)' : '관전자';
+  if (room.status === 'waiting') $('gstatus').textContent = '친구 입장을 기다리는 중입니다...';
+  else if (room.status === 'playing') $('gstatus').textContent = `${room.turnColor === 1 ? '⚫ 흑 차례' : '⚪ 백 차례'}${room.myColor === room.turnColor ? ' (내 차례! 착수하세요)' : ''}`;
+  else $('gstatus').textContent = `대국 종료 · ${room.winnerName} (${room.endReason}) · 총 팟 ${Number((room.wager || 0) * 2).toLocaleString()}칩`;
+  $('gsurrender').disabled = !(room.status === 'playing' && room.myColor > 0);
+  $('grematch').style.display = room.status === 'ended' ? 'inline-block' : 'none';
+  renderGomokuBoard(room);
+}
+
+function stopRpsShuffle() { if (rpsShuffleTimer) { clearInterval(rpsShuffleTimer); rpsShuffleTimer = null; } $('rpsdealerhand').classList.remove('shaking'); }
+function startRpsShuffle() {
+  if (rpsShuffleTimer) return;
+  const keys = Object.keys(RPS_META); let i = 0; const el = $('rpsdealerhand');
+  el.classList.add('shaking'); el.textContent = RPS_META[keys[0]].emo;
+  rpsShuffleTimer = setInterval(() => { i = (i + 1) % keys.length; el.textContent = RPS_META[keys[i]].emo; }, 140);
+}
+function renderMyRpsSelection() {
+  const box = $('rpsmy'); if (!box) return;
+  document.querySelectorAll('[data-rps]').forEach(btn => { btn.classList.toggle('picked', myRpsChoice === btn.dataset.rps); btn.disabled = rpsPhase !== 'bet'; });
+  $('rpscancle').disabled = !(rpsPhase === 'bet' && myRpsChoice && myRpsAmount > 0);
+  if (!myRpsChoice || myRpsAmount <= 0) { box.textContent = '내 선택: 없음'; return; }
+  const m = RPS_META[myRpsChoice];
+  box.innerHTML = `<span style="font-weight:700;color:var(--fg)">내 선택:</span><span class="rps-chip draw">${m ? `${m.emo} ${m.name}` : myRpsChoice} · <b>${Number(myRpsAmount).toLocaleString()}칩</b></span>`;
+}
+function applyRpsState(state) {
+  if (!state) return;
+  const prevPhase = rpsPhase; rpsPhase = state.phase || 'bet';
+  if (rpsPhase === 'bet' && prevPhase !== 'bet') { myRpsChoice = null; myRpsAmount = 0; stopRpsShuffle(); $('rpsdealerhand').textContent = '❓'; }
+  $('rpsround').textContent = state.roundNo || 1; $('rpstimer').textContent = `${state.timer ?? 0}초`;
+  if (rpsPhase === 'bet') { $('rpsphase').textContent = '선택 중'; $('rpssub').textContent = '가위·바위·보 중 하나를 골라 칩을 걸어보세요. (비기면 원금 반환)'; startRpsShuffle(); }
+  else {
+    stopRpsShuffle(); $('rpsphase').textContent = '결과 공개';
+    const dMeta = RPS_META[state.dealerHand];
+    $('rpsdealerhand').textContent = dMeta ? dMeta.emo : '❓';
+    $('rpssub').textContent = dMeta ? `딜러의 패: ${dMeta.emo} ${dMeta.name}` : '딜러의 패 공개 완료!';
+    if (dMeta && lastLoggedRpsRound !== state.roundNo) { lastLoggedRpsRound = state.roundNo; logLine('rpslog', `제${state.roundNo}판 · 딜러 ${dMeta.name}`); }
+  }
+  $('rpshistory').innerHTML = (state.history || []).map(h => { const m = RPS_META[h]; return `<span class="rps-hist-pill">${m ? `${m.emo} ${m.name}` : h}</span>`; }).join('');
+  const partyBox = $('rpsparty');
+  const entries = Array.isArray(state.entries) ? state.entries : [];
+  if (!entries.length) partyBox.textContent = '함께 참여 중인 친구들: 없음';
+  else partyBox.innerHTML = `<span style="font-weight:700;color:var(--fg)">참여자:</span>` + entries.map(e => `<span class="rps-chip">${myNick && e.name === myNick ? `${e.name}(나)` : e.name} · <b>${Number(e.amount).toLocaleString()}칩</b></span>`).join('');
+  renderMyRpsSelection();
+}
+
+function syncPokerCustomRaiseBtn() {
+  const state = latestPokerState, btn = $('praiseset'); if (!btn) return;
+  const customAdd = getBet(); btn.textContent = `레이즈 +${customAdd.toLocaleString()}`;
+  btn.disabled = !(state && state.isMyTurn) || customAdd <= 0 || Number(state?.myChips ?? myChips ?? 0) < (Number(state?.toCall || 0) + customAdd);
+}
+function syncBaccaratCancelBtn() { $('bcancel').disabled = !(isBaccaratBetPhase && (baccaratBets.player || 0) + (baccaratBets.tie || 0) + (baccaratBets.banker || 0) > 0); }
+function normalizeBaccaratPublicBets(list) {
+  if (!Array.isArray(list)) return [];
+  const merged = new Map();
+  for (const item of list) {
+    if (!item || !item.btype) continue;
+    const key = `${item.btype}::${item.name || '플레이어'}`;
+    merged.set(key, { name: item.name || '플레이어', btype: item.btype, amount: (merged.get(key)?.amount || 0) + Number(item.amount || 0) });
+  }
+  return Array.from(merged.values());
+}
+function renderBaccaratFriendsBets() {
+  const sideLabel = { player: 'P', tie: 'T', banker: 'B' };
+  ['player', 'tie', 'banker'].forEach(type => {
+    const box = $(`bfriends-${type}`); if (!box) return;
+    const entries = baccaratTableBets.filter(b => b.btype === type);
+    box.innerHTML = entries.map(b => `<span class="bac-friend-chip">${myNick && b.name === myNick ? `${b.name}(나)` : b.name} <b>${Number(b.amount).toLocaleString()}</b></span>`).join('');
+  });
+  const summary = $('blivesummary'); if (!summary) return;
+  if (!baccaratTableBets.length) { summary.textContent = '이번 판 테이블 베팅: 없음'; return; }
+  summary.innerHTML = `<span style="font-weight:700;color:var(--fg)">이번 판 테이블 베팅:</span>` + baccaratTableBets.map(b => `<span class="bac-live-pill ${b.btype[0]}">${myNick && b.name === myNick ? `${b.name}(나)` : b.name} · ${sideLabel[b.btype]} ${Number(b.amount).toLocaleString()}칩</span>`).join('');
+}
+function updateBaccaratPublicBets(list) { baccaratTableBets = normalizeBaccaratPublicBets(list); renderBaccaratFriendsBets(); }
+function upsertSelfBaccaratPublicBet(btype, addAmount) {
+  if (!myNick || !btype || !addAmount) return;
+  const next = baccaratTableBets.slice();
+  const idx = next.findIndex(x => x.name === myNick && x.btype === btype);
+  if (idx >= 0) next[idx] = { ...next[idx], amount: next[idx].amount + addAmount };
+  else next.push({ name: myNick, btype, amount: addAmount });
+  baccaratTableBets = next; renderBaccaratFriendsBets();
+}
+function removeSelfBaccaratPublicBets() { if (myNick) { baccaratTableBets = baccaratTableBets.filter(x => x.name !== myNick); renderBaccaratFriendsBets(); } }
+
+function pokerRankText(r) { return r === 14 ? 'A' : r === 13 ? 'K' : r === 12 ? 'Q' : r === 11 ? 'J' : String(r); }
+function renderPokerMiniCard(c) {
+  if (!c) return `<span class="poker-card-sm back"></span>`;
+  return `<span class="poker-card-sm ${(c.s === '♥' || c.s === '♦') ? 'red' : ''}">${pokerRankText(c.r)}${c.s}</span>`;
+}
+function applyPokerState(state) {
+  if (!state) return;
+  latestPokerState = state;
+  const phaseMap = { waiting: '대기 중', preflop: '프리플랍', flop: '플랍', turn: '턴', river: '리버', showdown: '쇼다운' };
+  $('phand').textContent = state.handNo || 0; $('pphase').textContent = phaseMap[state.phase] || state.phase;
+  $('ptimer').textContent = state.turnTimer > 0 ? `${state.turnTimer}초` : '-';
+  $('ppot').textContent = Number(state.pot || 0).toLocaleString(); $('pcurbet').textContent = Number(state.currentBet || 0).toLocaleString();
+  $('pannounce').textContent = state.announcement || '';
+  const winners = Array.isArray(state.lastWinners) ? state.lastWinners : [];
+  const winnerSeatSet = new Set(winners.map(w => w.seatIdx));
+  if (state.phase === 'showdown' && winners.length > 0) {
+    $('pwinnerbanner').classList.add('show');
+    $('pwinnerlist').innerHTML = winners.map(w => `<div class="poker-winner-item"><span>${w.name}</span><span class="poker-winner-amt">+${Number(w.amount || 0).toLocaleString()}칩</span>${w.handLabel ? `<span class="poker-winner-hand">(${w.handLabel})</span>` : ''}</div>`).join('');
+  } else { $('pwinnerbanner').classList.remove('show'); $('pwinnerlist').innerHTML = ''; }
+  const commEl = $('pcomm'), commCards = Array.isArray(state.community) ? state.community : [];
+  if (!commCards.length) { commEl.innerHTML = '<span style="color:var(--dim);font-size:12px;align-self:center">커뮤니티 카드 대기 중</span>'; commEl.dataset.prevCount = '0'; }
+  else {
+    const prevCount = Number(commEl.dataset.prevCount || '0');
+    if (commCards.length < prevCount || commEl.querySelectorAll('.cardc').length !== commCards.length) commEl.innerHTML = '';
+    while (commEl.children.length < commCards.length) commEl.appendChild(document.createElement('div'));
+    commCards.forEach((c, idx) => {
+      const el = commEl.children[idx];
+      el.className = `cardc ${(c.s === '♥' || c.s === '♦') ? 'red-suit' : ''}${idx >= prevCount ? ' new' : ''}`;
+      el.textContent = `${pokerRankText(c.r)}${c.s}`;
+    });
+    commEl.dataset.prevCount = String(commCards.length);
+  }
+  const seatsGrid = $('pseats'); seatsGrid.innerHTML = '';
+  (state.seats || []).forEach((s, idx) => {
+    const box = document.createElement('div');
+    if (!s) {
+      box.className = 'poker-seat';
+      box.innerHTML = `<div class="poker-seat-top"><span class="poker-seat-name" style="color:var(--dim)">좌석 ${idx + 1} · 빈 자리</span></div><div style="font-size:11px;color:var(--dim2)">착석 시 참가</div><button class="btn btn-primary" style="padding:8px 10px;font-size:12px" ${state.mySeatIdx !== -1 ? 'disabled' : ''}>착석하기</button>`;
+      box.querySelector('button')?.addEventListener('click', () => sendWs({ t: 'poker_sit', seatIdx: idx }));
+      seatsGrid.appendChild(box); return;
+    }
+    const isWinSeat = state.phase === 'showdown' && winnerSeatSet.has(idx);
+    const winInfo = isWinSeat ? winners.find(w => w.seatIdx === idx) : null;
+    box.className = 'poker-seat' + (s.isTurn ? ' turn' : '') + (isWinSeat ? ' winner' : '') + (s.isMe ? ' me' : '') + (s.folded ? ' folded' : '');
+    const badges = [];
+    if (isWinSeat) badges.push(`WIN +${Number(winInfo?.amount || 0).toLocaleString()}`);
+    if (s.isDealer) badges.push('D'); if (s.isTurn) badges.push('TURN'); if (s.folded) badges.push('FOLD');
+    box.innerHTML = `<div class="poker-seat-top"><span class="poker-seat-name">${s.name} ${s.isMe ? '(나)' : ''}</span><span class="poker-badge">${badges.join(' · ') || `S${idx + 1}`}</span></div><div class="poker-seat-chips">${Number(s.chips).toLocaleString()} 칩</div><div class="poker-seat-bet">이번 라운드 베팅: ${Number(s.roundBet || 0).toLocaleString()}</div><div class="poker-mini-cards">${(s.cards || []).map(renderPokerMiniCard).join('')}</div><div class="poker-seat-eval">${s.handEval || ''}</div>`;
+    seatsGrid.appendChild(box);
+  });
+  const canAct = Boolean(state.isMyTurn), availChips = Number(state.myChips || 0);
+  $('pstand').disabled = state.mySeatIdx === -1; $('pfold').disabled = !canAct; $('pcall').disabled = !canAct;
+  $('pcall').textContent = state.toCall > 0 ? `콜 (${Number(state.toCall).toLocaleString()}칩)` : '체크';
+  $('praise50').disabled = !canAct || availChips < (state.toCall + 50);
+  $('praise100').disabled = !canAct || availChips < (state.toCall + 100);
+  $('pallin').disabled = !canAct || availChips <= 0;
+  syncPokerCustomRaiseBtn();
+}
+
+function syncCrashButtons() {
+  $('cbet').disabled = crashPhase !== 'bet';
+  $('ccashout').disabled = !(crashPhase === 'running' && myCrashBetAmt > 0 && !myCrashCashedOut);
+  $('ccashout').textContent = (crashPhase === 'running' && myCrashBetAmt > 0 && !myCrashCashedOut) ? `지금 빼기 (${Math.floor(myCrashBetAmt * crashMult).toLocaleString()}칩)` : '지금 빼기';
+}
+function applyCrashState(state) {
+  if (!state) return;
+  const prevPhase = crashPhase; crashPhase = state.phase || 'bet'; crashMult = Number(state.mult ?? 0.8);
+  if (crashPhase === 'bet' && prevPhase !== 'bet') { myCrashBetAmt = 0; myCrashCashedOut = false; }
+  $('cround').textContent = state.roundNo || 1; $('cmult').textContent = `${crashMult.toFixed(1)}x`;
+  $('cmult').classList.toggle('crashed', crashPhase === 'crashed');
+  if (crashPhase === 'bet') { $('cphase').textContent = '베팅 대기'; $('ctimer').textContent = `${state.timer ?? 0}초`; $('csub').textContent = myCrashBetAmt > 0 ? `내 베팅: ${myCrashBetAmt.toLocaleString()}칩 · 출발 대기 중` : '0.8x 시작 · 최대 10.0x · +0.1x 상승'; }
+  else if (crashPhase === 'running') { $('cphase').textContent = '배율 상승 중'; $('ctimer').textContent = 'LIVE'; $('csub').textContent = myCrashBetAmt > 0 && !myCrashCashedOut ? `베팅 ${myCrashBetAmt.toLocaleString()}칩 탑승 중! 멈추기 전에 빼세요!` : '진행 중 · 다음 라운드를 기다리거나 탑승 중입니다'; }
+  else {
+    $('cphase').textContent = '크래시 정지'; $('ctimer').textContent = `${state.timer ?? 0}초`;
+    const stopAt = Number(state.crashAt ?? crashMult).toFixed(1); $('csub').textContent = `${stopAt}x 에서 멈췄습니다!`;
+    if (lastLoggedCrashRound !== state.roundNo) { lastLoggedCrashRound = state.roundNo; logLine('clog', `제${state.roundNo}라운드 · ${stopAt}x 크래시`); }
+  }
+  $('chistory').innerHTML = (state.history || []).map(v => { const num = Number(v); return `<span class="crash-pill ${num < 1.2 ? 'low' : num >= 3.0 ? 'high' : ''}">${num.toFixed(1)}x</span>`; }).join('');
+  const list = Array.isArray(state.bets) ? state.bets : [];
+  $('cplayers').textContent = list.length ? '' : '이번 라운드 참여자 없음';
+  if (list.length) $('cplayers').innerHTML = list.map(item => item.cashedOutAt != null ? `<span class="crash-player-chip out">${item.name} · ${Number(item.cashedOutAt).toFixed(1)}x 빼기 (+${Number(item.payout).toLocaleString()})</span>` : `<span class="crash-player-chip">${item.name} · ${Number(item.amount).toLocaleString()}칩</span>`).join('');
+  syncCrashButtons();
+}
+
+function initHorseUI() {
+  const track = $('racetrack'), grid = $('horsegrid'); track.innerHTML = ''; grid.innerHTML = '';
+  HORSES.forEach((h, idx) => {
+    const lane = document.createElement('div'); lane.className = 'race-lane';
+    lane.innerHTML = `<div class="race-lane-no">${h.no}</div><div class="race-road"><div class="horse-runner" id="hrunner-${idx}" style="left:0%">🐎</div></div>`;
+    track.appendChild(lane);
+    const card = document.createElement('button'); card.type = 'button'; card.className = 'horse-card'; card.dataset.horse = String(h.no);
+    card.innerHTML = `<div class="horse-card-top"><span>${h.no}번 ${h.name}</span><span class="horse-card-odds">${h.odds}x</span></div><span class="horse-card-sub">${h.style}</span><span class="horse-bet-tag" id="hbettag-${h.no}"></span>`;
+    card.addEventListener('click', () => sendWs({ t: 'horse_bet', horseNo: h.no, amount: getBet() }));
+    grid.appendChild(card);
+  });
+}
+function syncHorseCards() {
+  const isBet = currentHorsePhase === 'bet';
+  HORSES.forEach(h => {
+    const card = document.querySelector(`.horse-card[data-horse="${h.no}"]`), tag = $(`hbettag-${h.no}`);
+    if (!card || !tag) return;
+    const isMy = myHorseBet && myHorseBet.horseNo === h.no;
+    card.classList.toggle('has-bet', Boolean(isMy));
+    tag.textContent = isMy ? `내 베팅: ${Number(myHorseBet.amount).toLocaleString()}칩` : '';
+    card.disabled = !isBet || Boolean(myHorseBet && myHorseBet.horseNo !== h.no);
+  });
+}
+function applyHorseState(state) {
+  if (!state) return;
+  const prevPhase = currentHorsePhase; currentHorsePhase = state.phase || 'bet';
+  $('hround').textContent = state.roundNo || 1; $('htimer').textContent = state.timer ?? 0;
+  if (currentHorsePhase === 'bet') { $('hphase').textContent = '베팅 중'; if (prevPhase !== 'bet') myHorseBet = null; $('hannounce').textContent = '베팅 시간입니다! 1~6번 말 중 우승할 말을 선택하세요.'; }
+  else if (currentHorsePhase === 'running') { $('hphase').textContent = '경주 진행 중'; $('hannounce').textContent = '출발했습니다! 모든 말들이 결승선을 향해 달리고 있습니다!'; }
+  else {
+    $('hphase').textContent = '결과 발표'; const w = state.winner;
+    $('hannounce').textContent = w ? `제 ${state.roundNo}경주 1등: ${w.no}번 ${w.name} (${w.odds}x)! 잠시 후 다음 경주가 시작됩니다.` : '경주 종료!';
+    if (w && lastAnnouncedRound !== state.roundNo) { lastAnnouncedRound = state.roundNo; logLine('hlog', `제${state.roundNo}경주 1등 · ${w.no}번 ${w.name} (${w.odds}x)`); }
+  }
+  (state.positions || [0,0,0,0,0,0]).forEach((pct, idx) => { const el = $(`hrunner-${idx}`); if (el) { el.style.left = `${Math.max(0, Math.min(92, pct))}%`; el.classList.toggle('gallop', currentHorsePhase === 'running'); } });
+  const pb = Array.isArray(state.publicBets) ? state.publicBets : [];
+  $('hlivebets').innerHTML = pb.length ? pb.map(b => `<span class="horse-live-pill">${b.name} · ${b.horseNo}번 (${Number(b.amount).toLocaleString()}칩)</span>`).join('') : '현재 경주 베팅 인원: 없음';
+  syncHorseCards();
+}
+
+function cardLabel(r) { return r === 1 ? 'A' : r === 11 ? 'J' : r === 12 ? 'Q' : r === 13 ? 'K' : String(r); }
+function baccaratHandScore(cards = []) { return !cards.length ? '-' : String(cards.reduce((acc, c) => acc + (c === 1 ? 1 : c >= 10 ? 0 : c), 0) % 10); }
+function renderCards(el, cards = [], opts = {}) {
+  el.innerHTML = '';
+  cards.forEach((c, idx) => {
+    const d = document.createElement('div');
+    if (c === null || c === undefined) d.className = 'cardc hidden' + (opts.squeeze ? ' squeeze' : '');
+    else { d.className = 'cardc new' + ((opts.redOdds && idx % 2 === 1) ? ' red-suit' : ''); d.textContent = cardLabel(c); }
+    el.appendChild(d);
+  });
+}
+function setBaccaratResultText(el, winner) {
+  if (!winner) { el.textContent = '-'; return; }
+  if (winner === 'player') el.innerHTML = `<span class="bac-side-player">PLAYER</span> <span class="bac-win-word">WIN</span>`;
+  else if (winner === 'banker') el.innerHTML = `<span class="bac-side-banker">BANKER</span> <span class="bac-win-word">WIN</span>`;
+  else el.innerHTML = `<span class="bac-side-tie">TIE</span>`;
+}
+function playBaccaratSqueezeReveal(m) {
+  clearBaccaratRevealTimers();
+  const pAll = Array.isArray(m.player) ? m.player : [], bAll = Array.isArray(m.banker) ? m.banker : [], sequence = [];
+  for (let i = 0; i < Math.max(pAll.length, bAll.length); i++) {
+    if (i < pAll.length) sequence.push({ side: 'player', idx: i, card: pAll[i] });
+    if (i < bAll.length) sequence.push({ side: 'banker', idx: i, card: bAll[i] });
+  }
+  const pShown = new Array(pAll.length).fill(null), bShown = new Array(bAll.length).fill(null);
+  if (sequence.length > 0) { if (sequence[0].side === 'player') pShown[sequence[0].idx] = 'squeeze'; else bShown[sequence[0].idx] = 'squeeze'; }
+  const paintCurrent = () => {
+    renderCards($('bpcards'), pShown.map(v => v === 'squeeze' ? null : v), { redOdds: true, squeeze: pShown.includes('squeeze') });
+    renderCards($('bbcards'), bShown.map(v => v === 'squeeze' ? null : v), { redOdds: true, squeeze: bShown.includes('squeeze') });
+    $('bpv').textContent = baccaratHandScore(pShown.filter(v => typeof v === 'number'));
+    $('bbv').textContent = baccaratHandScore(bShown.filter(v => typeof v === 'number'));
+  };
+  $('bresult').textContent = '...'; $('bdealer').textContent = '카드를 한 장씩 쪼는 중입니다...'; paintCurrent();
+  sequence.forEach((step, stepIdx) => {
+    const t = setTimeout(() => {
+      if (step.side === 'player') pShown[step.idx] = step.card; else bShown[step.idx] = step.card;
+      const next = sequence[stepIdx + 1];
+      if (next) { if (next.side === 'player') pShown[next.idx] = 'squeeze'; else bShown[next.idx] = 'squeeze'; $('bdealer').textContent = next.side === 'player' ? '플레이어 카드 쪼는 중...' : '뱅커 카드 쪼는 중...'; }
+      paintCurrent();
+    }, stepIdx * 1000 + 500);
+    baccaratRevealTimers.push(t);
+  });
+  const doneTimer = setTimeout(() => {
+    renderCards($('bpcards'), pAll, { redOdds: true }); renderCards($('bbcards'), bAll, { redOdds: true });
+    const pScore = baccaratHandScore(pAll), bScore = baccaratHandScore(bAll);
+    $('bpv').textContent = pScore; $('bbv').textContent = bScore; setBaccaratResultText($('bresult'), m.winner);
+    $('bdealer').textContent = `${m.winner === 'player' ? 'PLAYER WIN' : m.winner === 'banker' ? 'BANKER WIN' : 'TIE'} (P ${pScore} : B ${bScore})`;
+  }, sequence.length * 1000 + 550);
+  baccaratRevealTimers.push(doneTimer);
+}
+function renderBigRoad(history = []) {
+  latestBaccaratHistory = Array.isArray(history) ? history.slice() : [];
+  const mod = latestBaccaratHistory.length % BACCARAT_BIG_ROAD_LIMIT;
+  const cycleHistory = mod === 0 ? [] : latestBaccaratHistory.slice(-mod);
+  const roadEl = $('bigroad'); roadEl.innerHTML = '';
+  const rows = 6, cols = BACCARAT_BIG_ROAD_LIMIT, grid = new Map();
+  let col = 0, row = 0, lastMain = null, lastTie = null;
+  const key = (c, r) => `${c},${r}`;
+  for (const w of cycleHistory) {
+    if (w === 'tie') { if (lastTie && grid.get(lastTie)) grid.get(lastTie).tie = true; continue; }
+    if (lastMain === null) { col = 0; row = 0; }
+    else if (w === lastMain) { if (row + 1 < rows && !grid.has(key(col, row + 1))) row += 1; else col += 1; }
+    else { col += 1; row = 0; while (grid.has(key(col, row))) col += 1; }
+    lastMain = w; lastTie = key(col, row); grid.set(lastTie, { winner: w, tie: false });
+  }
+  for (let c = 0; c < cols; c++) for (let r = 0; r < rows; r++) {
+    const cell = document.createElement('div'); cell.className = 'road-cell';
+    const item = grid.get(key(c, r));
+    if (item) {
+      const mark = document.createElement('span'); mark.className = item.winner === 'player' ? 'road-circle-player' : 'road-circle-banker';
+      cell.appendChild(mark);
+      if (item.tie) { const slash = document.createElement('span'); slash.className = 'road-tie-slash'; cell.appendChild(slash); }
+    }
+    roadEl.appendChild(cell);
+  }
+}
+function buildChipDishes(amount) {
+  let rem = Math.max(1, Math.floor(amount));
+  const denoms = [{ val: 1000, cls: 'chip-1000' }, { val: 500, cls: 'chip-500' }, { val: 100, cls: 'chip-100' }, { val: 50, cls: 'chip-50' }, { val: 10, cls: 'chip-10' }];
+  const discs = [];
+  for (const d of denoms) while (rem >= d.val && discs.length < 7) { discs.push(d.cls); rem -= d.val; }
+  return discs.length ? discs : ['chip-10'];
+}
+function renderBaccaratChips() {
+  ['player', 'tie', 'banker'].forEach(type => {
+    const slot = $(`bchip-${type}`), zone = document.querySelector(`.bac-zone[data-bb="${type}"]`), amt = baccaratBets[type] || 0;
+    slot.innerHTML = '';
+    if (amt > 0) {
+      zone.classList.add('has-bet');
+      const stackWrap = document.createElement('div'); stackWrap.className = 'chip-stack-wrap';
+      const discs = buildChipDishes(amt); stackWrap.style.height = `${18 + (discs.length - 1) * 4}px`;
+      discs.forEach((cls, idx) => { const disc = document.createElement('span'); disc.className = `chip-disc ${cls}`; disc.style.bottom = `${idx * 4}px`; disc.style.zIndex = String(idx + 1); stackWrap.appendChild(disc); });
+      const badge = document.createElement('span'); badge.className = 'chip-total-badge'; badge.textContent = `${amt.toLocaleString()} 칩`;
+      slot.appendChild(stackWrap); slot.appendChild(badge);
+    } else zone.classList.remove('has-bet');
+  });
+}
+function setBaccaratControls(canBet) {
+  document.querySelectorAll('#bbetbtns .bac-zone').forEach(btn => {
+    const type = btn.dataset.bb;
+    btn.disabled = !canBet || (type === 'player' && baccaratBets.banker > 0) || (type === 'banker' && baccaratBets.player > 0);
+  });
+}
+
+document.querySelectorAll('[data-tab]').forEach(btn => btn.addEventListener('click', () => {
+  const tab = btn.dataset.tab;
+  document.querySelectorAll('[data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
+  document.querySelectorAll('section.tab').forEach(s => s.classList.toggle('on', s.id === tab));
+  if (tab === 'gomoku') sendWs({ t: 'gomoku_get' });
+}));
+$('bet').addEventListener('input', syncPokerCustomRaiseBtn);
+document.querySelectorAll('[data-qb]').forEach(btn => btn.addEventListener('click', () => { $('bet').value = btn.dataset.qb === 'max' ? Math.max(1, myChips) : btn.dataset.qb; syncPokerCustomRaiseBtn(); }));
+document.querySelectorAll('[data-rps]').forEach(btn => btn.addEventListener('click', () => sendWs({ t: 'rps_play', choice: btn.dataset.rps, amount: getBet() })));
+$('rpscancle').addEventListener('click', () => sendWs({ t: 'rps_cancel' }));
+
+$('gcreate').addEventListener('click', () => sendWs({ t: 'gomoku_create', title: $('gtitle').value.trim(), wager: getBet() }));
+$('grefresh').addEventListener('click', () => sendWs({ t: 'gomoku_get' }));
+$('gsurrender').addEventListener('click', () => sendWs({ t: 'gomoku_surrender' }));
+$('grematch').addEventListener('click', () => sendWs({ t: 'gomoku_rematch' }));
+$('gleave').addEventListener('click', () => sendWs({ t: 'gomoku_leave' }));
+
+$('pstand').addEventListener('click', () => sendWs({ t: 'poker_stand' }));
+$('pfold').addEventListener('click', () => sendWs({ t: 'poker_action', action: 'fold' }));
+$('pcall').addEventListener('click', () => sendWs({ t: 'poker_action', action: 'check_call' }));
+$('praiseset').addEventListener('click', () => { const customAdd = getBet(); if (customAdd > 0) sendWs({ t: 'poker_action', action: 'raise', raiseAdd: customAdd }); });
+$('praise50').addEventListener('click', () => sendWs({ t: 'poker_action', action: 'raise', raiseAdd: 50 }));
+$('praise100').addEventListener('click', () => sendWs({ t: 'poker_action', action: 'raise', raiseAdd: 100 }));
+$('pallin').addEventListener('click', () => sendWs({ t: 'poker_action', action: 'allin' }));
+
+document.querySelectorAll('[data-bb]').forEach(btn => btn.addEventListener('click', () => sendWs({ t: 'baccarat_bet', btype: btn.dataset.bb, amount: getBet() })));
+$('bcancel').addEventListener('click', () => sendWs({ t: 'baccarat_cancel_bet' }));
+$('cbet').addEventListener('click', () => sendWs({ t: 'crash_bet', amount: getBet() }));
+$('ccashout').addEventListener('click', () => sendWs({ t: 'crash_cashout' }));
+$('sspin').addEventListener('click', () => { ['s0','s1','s2'].forEach(id => $(id).classList.add('spinning')); $('sspin').disabled = true; sendWs({ t: 'slots', amount: getBet() }); });
+$('claimbonus').addEventListener('click', () => sendWs({ t: 'claim_bonus' }));
+$('chatform').addEventListener('submit', e => { e.preventDefault(); const msg = $('chatinput').value.trim(); if (msg) { sendWs({ t: 'chat', msg }); $('chatinput').value = ''; } });
+
+setInterval(() => {
+  if (bonusRemainSec > 0) bonusRemainSec--;
+  $('bonuscd').textContent = `${String(Math.floor(bonusRemainSec / 60)).padStart(2, '0')}:${String(bonusRemainSec % 60).padStart(2, '0')}`;
+  $('claimbonus').disabled = bonusRemainSec > 0;
+}, 1000);
+
+const wsProto = location.protocol === 'https:' ? 'wss:' : 'ws:';
+let ws;
+function sendWs(obj) { if (ws && ws.readyState === 1) ws.send(JSON.stringify(obj)); }
+function connect() {
+  ws = new WebSocket(`${wsProto}//${location.host}`);
+  ws.addEventListener('open', () => {
+    const savedName = localStorage.getItem('dh_royal_nick') || '';
+    const askName = savedName || prompt('닉네임을 입력하세요', 'Player') || 'Player';
+    localStorage.setItem('dh_royal_nick', askName);
+    ws.send(JSON.stringify({ t: 'join', name: askName }));
+  });
+  ws.addEventListener('message', ev => {
+    let m; try { m = JSON.parse(ev.data); } catch { return; }
+    if (m.t === 'welcome') {
+      myNick = m.name || ''; $('nick').textContent = myNick || '-'; setChips(m.chips);
+      bonusRemainSec = m.bonus?.remainSec || 0;
+      if (m.baccarat) {
+        isBaccaratBetPhase = m.baccarat.phase === 'bet';
+        $('bphase').textContent = isBaccaratBetPhase ? '베팅 중' : '결과 공개'; $('btimer').textContent = m.baccarat.timer;
+        setBaccaratControls(isBaccaratBetPhase); syncBaccaratCancelBtn();
+        renderBigRoad(m.baccarat.history || []); updateBaccaratPublicBets(m.baccarat.bets || []);
+      }
+      if (m.rps) applyRpsState(m.rps);
+      if (m.gomoku) applyGomokuState(m.gomoku);
+      if (m.horse) applyHorseState(m.horse);
+      if (m.crash) applyCrashState(m.crash);
+      if (m.poker) applyPokerState(m.poker);
+      sendWs({ t: 'gomoku_get' });
+    } else if (m.t === 'gomoku_state') applyGomokuState(m);
+    else if (m.t === 'rps_state') applyRpsState(m);
+    else if (m.t === 'rps_bet_ack') { myRpsChoice = m.choice; myRpsAmount = Number(m.amount || 0); renderMyRpsSelection(); toast(`${RPS_META[myRpsChoice]?.emo || ''} ${RPS_META[myRpsChoice]?.name || myRpsChoice} · ${myRpsAmount.toLocaleString()}칩 선택 완료!`, 'info'); }
+    else if (m.t === 'rps_bet_cleared') { myRpsChoice = null; myRpsAmount = 0; renderMyRpsSelection(); toast(`가위바위보 취소 (+${Number(m.refund || 0).toLocaleString()}칩 반환)`, 'info'); }
+    else if (m.t === 'rps_result') {
+      setChips(m.chips);
+      const pTxt = `${RPS_META[m.choice]?.emo || ''}${RPS_META[m.choice]?.name || m.choice}`, dTxt = `${RPS_META[m.dealerHand]?.emo || ''}${RPS_META[m.dealerHand]?.name || m.dealerHand}`;
+      if (m.outcome === 'win') { toast(`가위바위보 승리! (${pTxt} vs ${dTxt}) +${Number(m.ret).toLocaleString()}칩`, 'win'); logLine('rpslog', `내 ${pTxt} vs 딜러 ${dTxt} · 승리 (+${Number(m.ret).toLocaleString()})`); }
+      else if (m.outcome === 'draw') { toast(`가위바위보 무승부! (${pTxt} vs ${dTxt}) 원금 ${Number(m.ret).toLocaleString()}칩 반환`, 'info'); logLine('rpslog', `내 ${pTxt} vs 딜러 ${dTxt} · 무승부`); }
+      else { toast(`가위바위보 패배... (${pTxt} vs ${dTxt}) -${Number(m.betAmount).toLocaleString()}칩`, 'lose'); logLine('rpslog', `내 ${pTxt} vs 딜러 ${dTxt} · 패배 (-${Number(m.betAmount).toLocaleString()})`); }
+    } else if (m.t === 'poker_state') applyPokerState(m);
+    else if (m.t === 'chips') setChips(m.chips);
+    else if (m.t === 'err') toast(m.msg, 'lose');
+    else if (m.t === 'sys') { toast(m.msg, 'info'); logLine('blog', m.msg); }
+    else if (m.t === 'bonus_status') { bonusRemainSec = m.remainSec || 0; if (m.claimed) toast(`+${m.amount} 보너스 칩 지급!`, 'win'); else if (m.msg) toast(m.msg, 'info'); }
+    else if (m.t === 'horse_state') applyHorseState(m);
+    else if (m.t === 'horse_bet_ack') { myHorseBet = { horseNo: m.horseNo, amount: m.amount }; syncHorseCards(); toast(`${m.horseNo}번 말 누적 ${Number(m.amount).toLocaleString()}칩 베팅!`, 'info'); }
+    else if (m.t === 'horse_result') {
+      setChips(m.chips); const winText = m.winner ? `${m.winner.no}번 ${m.winner.name}` : '-';
+      const msg = m.ret > 0 ? `제${m.roundNo}경주 적중! ${winText} 1등 (+${m.ret.toLocaleString()})` : `제${m.roundNo}경주 ${winText} 1등 · 미적중 (-${m.betAmount.toLocaleString()})`;
+      toast(msg, m.ret > 0 ? 'win' : 'lose'); logLine('hlog', `내 베팅 ${m.betHorseNo}번 ${Number(m.betAmount).toLocaleString()}칩 · ${msg}`);
+    } else if (m.t === 'crash_state') applyCrashState(m);
+    else if (m.t === 'crash_bet_ack') { myCrashBetAmt = Number(m.amount || 0); myCrashCashedOut = false; syncCrashButtons(); toast(`크래시 ${myCrashBetAmt.toLocaleString()}칩 탑승 완료!`, 'info'); }
+    else if (m.t === 'crash_cashout_ack') { setChips(m.chips ?? myChips); myCrashCashedOut = true; syncCrashButtons(); toast(`${Number(m.mult).toFixed(1)}x 에서 빼기 성공! +${Number(m.payout).toLocaleString()}칩`, 'win'); logLine('clog', `내 빼기 ${Number(m.mult).toFixed(1)}x · +${Number(m.payout).toLocaleString()}칩`); }
+    else if (m.t === 'crash_bust') { toast(`${Number(m.crashAt).toFixed(1)}x 크래시! (-${Number(m.amount).toLocaleString()}칩)`, 'lose'); logLine('clog', `내 베팅 ${Number(m.amount).toLocaleString()}칩 · ${Number(m.crashAt).toFixed(1)}x 미빼기 손실`); }
+    else if (m.t === 'baccarat_bet_ack') { baccaratBets[m.btype] = (baccaratBets[m.btype] || 0) + m.amount; upsertSelfBaccaratPublicBet(m.btype, m.amount); if (Array.isArray(m.bets)) updateBaccaratPublicBets(m.bets); renderBaccaratChips(); setBaccaratControls(true); syncBaccaratCancelBtn(); }
+    else if (m.t === 'baccarat_bets_state' || m.t === 'baccarat_public_bets') updateBaccaratPublicBets(m.bets || m.list || []);
+    else if (m.t === 'baccarat_bet_cleared') { baccaratBets = { player: 0, tie: 0, banker: 0 }; removeSelfBaccaratPublicBets(); if (Array.isArray(m.bets)) updateBaccaratPublicBets(m.bets); renderBaccaratChips(); setBaccaratControls(true); syncBaccaratCancelBtn(); toast(`베팅 취소 완료 (+${Number(m.refund || 0).toLocaleString()}칩 반환)`, 'info'); }
+    else if (m.t === 'baccarat') {
+      isBaccaratBetPhase = m.phase === 'bet'; $('bphase').textContent = isBaccaratBetPhase ? '베팅 중' : '결과 공개'; $('btimer').textContent = m.timer;
+      if (Array.isArray(m.bets)) updateBaccaratPublicBets(m.bets);
+      if (isBaccaratBetPhase) {
+        if (Number(m.timer) === 15) { clearBaccaratRevealTimers(); baccaratBets = { player: 0, tie: 0, banker: 0 }; baccaratTableBets = []; renderBaccaratFriendsBets(); renderBaccaratChips(); $('bresult').textContent = '-'; $('bpv').textContent = '-'; $('bbv').textContent = '-'; renderCards($('bpcards'), []); renderCards($('bbcards'), []); $('bdealer').textContent = '베팅해 주세요. 플레이어와 뱅커 중 한 곳을 선택하세요.'; }
+        setBaccaratControls(true);
+      } else setBaccaratControls(false);
+      syncBaccaratCancelBtn();
+    } else if (m.t === 'baccarat_reveal') { isBaccaratBetPhase = false; setBaccaratControls(false); syncBaccaratCancelBtn(); $('bphase').textContent = '결과 공개'; $('btimer').textContent = m.timer; playBaccaratSqueezeReveal(m); }
+    else if (m.t === 'baccarat_settled') renderBigRoad(m.history || []);
+    else if (m.t === 'baccarat_result') { setChips(m.chips); const msg = m.ret > 0 ? `바카라 당첨! +${m.ret.toLocaleString()}` : `바카라 미당첨 (-${m.bet.amount.toLocaleString()})`; toast(msg, m.ret > 0 ? 'win' : 'lose'); logLine('blog', `${m.winner.toUpperCase()} · ${msg}`); }
+    else if (m.t === 'slots') {
+      setChips(m.chips); $('sspin').disabled = false;
+      m.reels.forEach((sym, i) => { const el = $(`s${i}`); el.classList.remove('spinning'); el.textContent = sym; if (m.mult > 0) { el.classList.add('hit'); setTimeout(() => el.classList.remove('hit'), 650); } });
+      const msg = m.ret > 0 ? `슬롯 ${m.mult}x 당첨! +${m.ret.toLocaleString()}` : `슬롯 꽝 (-${m.bet.amount.toLocaleString()})`;
+      toast(msg, m.ret > 0 ? 'win' : 'lose'); logLine('slog', `[${m.reels.join(' ')}] · ${msg}`);
+    } else if (m.t === 'ranking') {
+      $('ranklist').innerHTML = (m.list || []).map((row, idx) => `<div class="rank-row ${row.isMe ? 'me' : ''}"><div class="rank-pos">${idx + 1}</div><div class="rank-name">${row.name}</div><div class="rank-chips">${Number(row.chips).toLocaleString()}</div></div>`).join('');
+    } else if (m.t === 'chat') {
+      const box = $('chatmsgs'), div = document.createElement('div'); div.className = 'chat-msg';
+      const tStr = m.time ? new Date(m.time).toTimeString().slice(0, 5) : '';
+      div.innerHTML = `<span class="chat-nick">${m.name}</span><span>${m.msg}</span><span class="chat-time">${tStr}</span>`;
+      box.appendChild(div); box.scrollTop = box.scrollHeight;
+    }
+  });
+  ws.addEventListener('close', () => setTimeout(connect, 1500));
+}
+initHorseUI();
+connect();
+</script>
+</body>
+</html>
